@@ -1,0 +1,67 @@
+name: Gerar APK
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Criar projeto Capacitor
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+          npm init -y
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.vrduastelas.app",
+            "appName": "VR Duas Telas",
+            "webDir": "www"
+          }
+          EOF
+          npx cap add android
+
+      - name: Instalar o plugin MediaBrowser
+        run: |
+          DIR=android/app/src/main/java/com/vrduastelas/app
+          mkdir -p "$DIR"
+          cp MediaBrowserPlugin.java "$DIR/MediaBrowserPlugin.java"
+          cat > "$DIR/MainActivity.java" <<'EOF'
+          package com.vrduastelas.app;
+
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(MediaBrowserPlugin.class);
+                  super.onCreate(savedInstanceState);
+              }
+          }
+          EOF
+
+      - name: Sincronizar e compilar
+        run: |
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
