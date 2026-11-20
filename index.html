@@ -1,0 +1,1823 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#06070D" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#EBEEF6" media="(prefers-color-scheme: light)">
+<title>VR Duas Telas</title>
+<style>
+  :root{
+    color-scheme:dark light;
+    --tint:#0A84FF; --green:#30D158; --red:#FF453A;
+    --text:#F5F5F7; --text2:rgba(235,235,245,.66); --text3:rgba(235,235,245,.36);
+    --glass:linear-gradient(150deg,rgba(255,255,255,.19),rgba(255,255,255,.06));
+    --glass2:rgba(255,255,255,.13);
+    --fill:rgba(120,120,128,.28);
+    --stroke:rgba(255,255,255,.22); --hair:rgba(255,255,255,.12);
+    --spec:rgba(255,255,255,.2);
+    --shadow:0 14px 36px rgba(0,0,0,.4);
+    --edge:inset 0 1px 0 rgba(255,255,255,.42), inset 0 -1px 0 rgba(255,255,255,.06);
+    --sel:rgba(255,255,255,.2);
+    --page:#06070D;
+    --orb1:rgba(10,132,255,.55); --orb2:rgba(191,90,242,.42); --orb3:rgba(48,209,88,.26); --orb4:rgba(255,159,10,.24);
+  }
+  @media (prefers-color-scheme:light){
+    :root{
+      --text:#0A0A0F; --text2:rgba(60,60,67,.72); --text3:rgba(60,60,67,.4);
+      --glass:linear-gradient(150deg,rgba(255,255,255,.84),rgba(255,255,255,.52));
+      --glass2:rgba(255,255,255,.62);
+      --fill:rgba(120,120,128,.15);
+      --stroke:rgba(255,255,255,.95); --hair:rgba(60,60,67,.16);
+      --spec:rgba(255,255,255,.55);
+      --shadow:0 12px 30px rgba(40,50,90,.16);
+      --edge:inset 0 1px 0 rgba(255,255,255,1), inset 0 -1px 0 rgba(255,255,255,.5);
+      --sel:rgba(255,255,255,.98);
+      --page:#EBEEF6;
+      --orb1:rgba(10,132,255,.34); --orb2:rgba(191,90,242,.24); --orb3:rgba(48,209,88,.2); --orb4:rgba(255,159,10,.2);
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{
+    background:var(--page);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:16px;line-height:1.4;-webkit-font-smoothing:antialiased;touch-action:manipulation;
+  }
+  /* Fundo colorido que o vidro "refrata" */
+  body::before{
+    content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:
+      radial-gradient(62vmax 62vmax at 12% -8%, var(--orb1), transparent 62%),
+      radial-gradient(56vmax 56vmax at 100% 8%, var(--orb2), transparent 62%),
+      radial-gradient(52vmax 52vmax at 78% 108%, var(--orb3), transparent 62%),
+      radial-gradient(48vmax 48vmax at -6% 96%, var(--orb4), transparent 62%);
+  }
+  body.lock{overflow:hidden}
+  button{font:inherit;cursor:pointer;color:inherit}
+  svg{display:block;width:20px;height:20px;flex:none}
+  [hidden]{display:none !important}
+  .app{max-width:1240px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 16px calc(128px + env(safe-area-inset-bottom))}
+
+  /* ---------- Material "vidro líquido" ---------- */
+  .card,.deck,.tabs,.help,.bbar,.bopts,.bfound{
+    background:var(--glass);
+    -webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);
+    border:1px solid var(--stroke);
+    box-shadow:var(--edge), var(--shadow);
+  }
+  .card,.deck,.tabs,.help{position:relative}
+  .card::before,.deck::before,.tabs::before{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(180deg,var(--spec),transparent 34%);opacity:.55;
+  }
+  .card > *,.deck > *{position:relative}
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    .card,.deck,.tabs,.help,.bbar,.bopts,.bfound{background:rgba(40,44,60,.92)}
+  }
+
+  /* ---------- Topo (título grande, como no iOS) ---------- */
+  .top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:8px 2px 18px}
+  .brand{min-width:0}
+  h1{margin:0;font-size:2.1rem;font-weight:800;letter-spacing:-.035em;line-height:1.05}
+  .brand p{margin:4px 0 0;color:var(--text2);font-size:.95rem}
+  .hbtns{display:flex;gap:10px;align-items:center;flex:none}
+  @media (max-width:560px){ .brand p{display:none} h1{font-size:1.85rem} }
+
+  /* ---------- Botões ---------- */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;position:relative;
+    min-height:46px;padding:0 20px;border-radius:999px;font-weight:600;font-size:.97rem;
+    color:var(--text);background:var(--glass2);border:1px solid var(--stroke);
+    -webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);
+    box-shadow:var(--edge);transition:transform .12s, filter .15s, background .15s;
+  }
+  .btn:active{transform:scale(.96)}
+  .btn.solid{
+    color:#fff;border-color:rgba(255,255,255,.35);
+    background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 55%),var(--tint);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55), 0 8px 22px rgba(10,132,255,.42);
+  }
+  .btn.ghost{background:transparent;border-color:transparent;box-shadow:none;color:var(--tint);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .btn.small{min-height:38px;padding:0 15px;font-size:.88rem}
+  .btn.danger{background:var(--red);color:#fff;border-color:transparent;box-shadow:none}
+  .btn input{position:absolute;opacity:0;width:1px;height:1px}
+  :is(button,input,select,textarea):focus-visible,.btn:focus-within{outline:3px solid color-mix(in srgb,var(--tint) 70%,transparent);outline-offset:2px}
+
+  .icon-btn{
+    width:46px;height:46px;border-radius:50%;display:grid;place-items:center;padding:0;position:relative;
+    color:var(--text);background:var(--glass2);border:1px solid var(--stroke);
+    -webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);
+    box-shadow:var(--edge);transition:transform .12s;
+  }
+  .icon-btn:active{transform:scale(.93)}
+  .icon-btn:disabled{opacity:.35}
+  .icon-btn.play{
+    width:62px;height:62px;color:#fff;border-color:rgba(255,255,255,.35);
+    background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 55%),var(--tint);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55), 0 10px 26px rgba(10,132,255,.45);
+  }
+  .icon-btn.play svg{width:28px;height:28px}
+
+  .layout{display:grid;gap:18px}
+  @media (min-width:1000px){
+    .layout{grid-template-columns:minmax(0,1.45fr) minmax(380px,1fr);align-items:start}
+    .player{position:sticky;top:18px}
+  }
+
+  /* ---------- Palco ---------- */
+  .stage{
+    display:flex;width:100%;aspect-ratio:2/1;margin:0;background:#000;border-radius:28px;overflow:hidden;
+    cursor:pointer;position:relative;
+    box-shadow:0 22px 60px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.14), inset 0 1px 0 rgba(255,255,255,.2);
+  }
+  .stage.vr{
+    position:fixed;inset:0;z-index:1000;width:100vw;height:100vh;height:100dvh;
+    aspect-ratio:auto;border-radius:0;box-shadow:none;
+  }
+  .pane{position:relative;flex:1;overflow:hidden;background:#000}
+  .pane + .pane{border-left:1px solid #0b0b0b}
+  .pane canvas{position:absolute;left:50%;top:50%;display:block;background:#000}
+
+  .pane .ovl{position:absolute;left:50%;top:50%;overflow:hidden;pointer-events:none;display:none}
+  .pane .ovl.fade{transition:opacity .3s}
+  .pane .ovl img{display:block;width:100%;height:100%;object-fit:cover}
+
+  /* ---------- Controles do modo VR (vidro escuro) ---------- */
+  .hud{display:none;position:absolute;left:50%;bottom:7%;transform:translateX(-50%);width:92%;max-width:500px;z-index:5}
+  .stage.vr.hud-on .hud{display:block}
+  .stage.vr.set-on .hud{bottom:3%}
+  .hud .bar{height:5px;background:rgba(255,255,255,.28);border-radius:3px;overflow:hidden;margin-bottom:8px}
+  .hud .bar i{display:block;height:100%;width:0;background:#fff}
+  .hud .btns{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+  .hud button{
+    display:inline-flex;align-items:center;justify-content:center;gap:4px;
+    min-height:40px;min-width:40px;padding:4px 12px;font-size:.8rem;font-weight:600;color:#fff;
+    background:rgba(28,30,40,.5);border:1px solid rgba(255,255,255,.32);border-radius:999px;
+    -webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.3);
+  }
+  .hud button svg{width:17px;height:17px}
+  .vrset{
+    display:none;position:absolute;left:50%;top:3%;transform:translateX(-50%);
+    width:88%;max-width:440px;max-height:82%;overflow-y:auto;z-index:6;padding:8px 14px;color:#fff;
+    background:rgba(28,30,40,.55);border:1px solid rgba(255,255,255,.3);border-radius:22px;
+    -webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.3);
+  }
+  .stage.vr.set-on .vrset{display:block}
+  .vrset .vh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:.88rem}
+  .vrset .vh button{min-height:30px;padding:2px 12px;font-size:.76rem;font-weight:600;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:999px}
+  .vr-row{display:grid;grid-template-columns:66px 1fr 46px;gap:6px;align-items:center;font-size:.78rem}
+  .vr-row output{text-align:right;font-variant-numeric:tabular-nums}
+  .vrset input[type=range]{--fill:#fff;height:28px}
+  @media (max-height:420px){
+    .vrset{padding:5px 10px}
+    .vrset input[type=range]{height:22px}
+    .vr-row{font-size:.72rem}
+    .hud button{min-height:34px;min-width:34px}
+  }
+
+  /* ---------- Player (cartão de vidro sob o palco) ---------- */
+  .deck{border-radius:28px;padding:16px 18px 14px;margin-top:14px}
+  .now{font-weight:700;font-size:1.05rem;letter-spacing:-.01em;margin-bottom:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ctl{display:grid;grid-template-areas:"seek seek" "btns vol";grid-template-columns:1fr auto;gap:12px 14px;align-items:center}
+  .seekrow{grid-area:seek;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+  .t{font-variant-numeric:tabular-nums;font-size:.8rem;color:var(--text2);min-width:2.6em}
+  .t:last-child{text-align:right}
+  .tbtns{grid-area:btns;display:flex;gap:10px;align-items:center}
+  .vol{grid-area:vol;display:flex;align-items:center;gap:8px;color:var(--text2)}
+  .vol input{width:110px}
+  .status{margin:10px 2px 0;font-size:.85rem;color:var(--text2);min-height:1.2em}
+  .status.ok{color:var(--green)} .status.bad{color:var(--red)}
+
+  /* ---------- Barra de abas flutuante ---------- */
+  .tabs{
+    position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));
+    width:min(92vw,540px);z-index:50;border-radius:999px;padding:6px;
+    display:grid;grid-template-columns:repeat(4,1fr);gap:2px;
+  }
+  .tabbtn{
+    position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    min-height:56px;padding:6px 4px 5px;border:0;border-radius:999px;background:transparent;
+    color:var(--text2);font-size:.68rem;font-weight:600;letter-spacing:.01em;transition:background .2s,color .2s;
+  }
+  .tabbtn svg{width:25px;height:25px}
+  .tabbtn[aria-selected="true"]{
+    color:var(--tint);background:var(--sel);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.5), 0 2px 10px rgba(0,0,0,.12);
+  }
+  .badge{
+    position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:99px;
+    background:var(--red);color:#fff;font-size:.64rem;font-weight:700;display:grid;place-items:center;
+  }
+  .badge:empty{display:none}
+  .tab{display:none}
+  .tab.on{display:block}
+
+  /* ---------- Cartões e formulários ---------- */
+  .card{border-radius:26px;padding:16px 18px;margin-bottom:14px}
+  .card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .card-h h2{margin:0;font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text2)}
+  .inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .hint{margin:0 0 4px;color:var(--text2);font-size:.92rem}
+
+  textarea,select,input.txt{
+    width:100%;font:inherit;font-size:.97rem;color:var(--text);
+    background:var(--fill);border:1px solid transparent;border-radius:16px;padding:12px 14px;min-height:48px;
+  }
+  textarea{resize:vertical}
+  textarea::placeholder,input.txt::placeholder{color:var(--text3)}
+  input.txt{padding:0 16px}
+  select{
+    appearance:none;-webkit-appearance:none;padding-right:40px;font-weight:500;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238E8E93' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5-5 5 5M7 14l5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 12px center;background-size:18px;
+  }
+  .inline select{width:auto;min-height:38px;padding-top:6px;padding-bottom:6px;font-size:.88rem;border-radius:999px}
+  select option{background:#2C2C2E;color:#fff}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .lbl{font-size:.75rem;color:var(--text2);font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+  .grid2{display:grid;gap:14px;grid-template-columns:1fr}
+  @media (min-width:640px){.grid2{grid-template-columns:1fr 1fr}}
+
+  /* Interruptor estilo iOS */
+  .switch{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:12px;min-height:48px;cursor:pointer;font-weight:500;position:relative}
+  .switch input{position:absolute;opacity:0;width:1px;height:1px}
+  .switch .sw{width:52px;height:32px;border-radius:99px;background:var(--fill);position:relative;transition:background .22s;flex:none;box-shadow:inset 0 0 0 1px var(--hair)}
+  .switch .sw::after{
+    content:"";position:absolute;top:2px;left:2px;width:28px;height:28px;border-radius:50%;background:#fff;
+    box-shadow:0 2px 6px rgba(0,0,0,.3);transition:transform .22s cubic-bezier(.3,1.4,.5,1);
+  }
+  .switch input:checked + .sw{background:var(--green)}
+  .switch input:checked + .sw::after{transform:translateX(20px)}
+  .switch input:focus-visible + .sw{outline:3px solid color-mix(in srgb,var(--tint) 70%,transparent);outline-offset:2px}
+
+  /* Sliders */
+  input[type=range]{
+    --fill:var(--tint);--p:0%;
+    -webkit-appearance:none;appearance:none;width:100%;height:32px;margin:0;background:transparent;cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-runnable-track{
+    height:5px;border-radius:99px;
+    background:linear-gradient(to right,var(--fill) var(--p),rgba(120,120,128,.4) var(--p));
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:26px;height:26px;border-radius:50%;margin-top:-10.5px;
+    background:#fff;border:0;box-shadow:0 2px 8px rgba(0,0,0,.35), 0 0 0 .5px rgba(0,0,0,.12);
+  }
+  input[type=range]::-moz-range-track{height:5px;border-radius:99px;background:rgba(120,120,128,.4)}
+  input[type=range]::-moz-range-progress{height:5px;border-radius:99px;background:var(--fill)}
+  input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+  .sliders{display:grid;gap:14px;grid-template-columns:1fr}
+  @media (min-width:640px) and (max-width:999px){.sliders{grid-template-columns:1fr 1fr;column-gap:28px}}
+  .sl label{display:flex;justify-content:space-between;align-items:baseline;font-weight:500;font-size:.95rem;margin-bottom:0}
+  .sl output{font-variant-numeric:tabular-nums;color:var(--text2);font-weight:600}
+
+  /* ---------- Listas agrupadas ---------- */
+  .queue{list-style:none;margin:0;padding:0;max-height:400px;overflow:auto}
+  .queue li{
+    display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;
+    padding:6px 6px;border-bottom:1px solid var(--hair);
+  }
+  .queue li:last-child{border-bottom:0}
+  .queue li.cur{background:color-mix(in srgb,var(--tint) 18%,transparent);border-radius:16px;border-bottom-color:transparent}
+  .queue li.empty{display:block;border:1px dashed var(--hair);border-radius:16px;color:var(--text2);padding:20px;text-align:center;font-size:.93rem}
+  .qn{color:var(--text2);font-variant-numeric:tabular-nums;font-size:.85rem;text-align:center}
+  .qt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.97rem;cursor:pointer;padding:9px 0}
+  .queue li.cur .qt{font-weight:700}
+  .qb{display:flex;gap:2px}
+  .qb button{width:38px;height:38px;border-radius:50%;border:0;background:transparent;color:var(--text2);display:grid;place-items:center;padding:0}
+  .qb button:active{background:var(--fill)}
+  .qb svg{width:18px;height:18px}
+  .eq{display:inline-flex;gap:2px;align-items:flex-end;height:14px}
+  .eq i{width:3px;background:var(--tint);border-radius:2px;height:5px}
+  .queue.playing .eq i{animation:eq .9s ease-in-out infinite}
+  .queue.playing .eq i:nth-child(2){animation-delay:.2s}
+  .queue.playing .eq i:nth-child(3){animation-delay:.4s}
+  @keyframes eq{0%,100%{height:4px}50%{height:14px}}
+
+  .gifs{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+  .gifs li{position:relative;border-radius:18px;overflow:hidden;background:var(--fill);border:2px solid transparent;cursor:pointer}
+  .gifs li.cur{border-color:var(--tint)}
+  .gifs li.empty{grid-column:1/-1;cursor:default;background:transparent;border:1px dashed var(--hair);color:var(--text2);padding:20px;text-align:center;font-size:.93rem}
+  .gth{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#000}
+  .gifs .qt{display:block;padding:7px 9px;font-size:.76rem;color:var(--text2)}
+  .gifs li.cur .qt{color:var(--text)}
+  .gx{
+    position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;border:0;color:#fff;display:grid;place-items:center;padding:0;
+    background:rgba(28,30,40,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  }
+  .gx svg{width:16px;height:16px}
+
+  .meter{height:8px;border-radius:99px;background:var(--fill);overflow:hidden}
+  .meter i{display:block;height:100%;width:0;background:var(--tint);border-radius:99px;transition:width .3s}
+  .lib{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .lib li{display:grid;grid-template-columns:104px 1fr;gap:8px 12px;align-items:center;padding:10px;border-radius:20px;background:var(--fill)}
+  .lib li.empty{display:block;background:transparent;border:1px dashed var(--hair);color:var(--text2);padding:20px;text-align:center;font-size:.93rem}
+  .lth{width:104px;aspect-ratio:16/9;border-radius:12px;background:#000;object-fit:cover;display:block}
+  .lname{font-size:.95rem;font-weight:600;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+  .lsub{font-size:.78rem;color:var(--text2);margin-top:2px}
+  .lact{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+
+  .help{margin-top:6px;border-radius:26px;padding:4px 18px}
+  .help summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:600;color:var(--text2)}
+  .help ul{margin:0 0 14px;padding-left:18px;color:var(--text2);font-size:.9rem}
+  .help li{margin:6px 0}
+
+  /* ---------- Navegador interno ---------- */
+  .browser{
+    position:fixed;inset:0;z-index:900;display:flex;flex-direction:column;
+    padding-top:env(safe-area-inset-top);background:var(--page);
+  }
+  .browser::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:
+      radial-gradient(60vmax 60vmax at 10% -10%, var(--orb1), transparent 62%),
+      radial-gradient(55vmax 55vmax at 100% 100%, var(--orb2), transparent 62%);
+  }
+  .browser > *{position:relative}
+  .browser[hidden]{display:none}
+  .bbar{display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:0;border-width:0 0 1px 0}
+  .bbar .icon-btn{width:44px;height:44px;flex:none}
+  .bbar .icon-btn.play{width:44px;height:44px}
+  .bbar .icon-btn.play svg{width:20px;height:20px}
+  .bbar input.txt{flex:1;min-width:0;border-radius:999px;padding:0 18px}
+  .bopts{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:8px 12px;border-radius:0;border-width:0 0 1px 0}
+  .bopts select{width:auto;min-height:38px;padding-top:6px;padding-bottom:6px;font-size:.85rem;border-radius:999px}
+  .bopts .switch{min-height:38px;font-size:.9rem;flex-direction:row;gap:10px}
+  .bopts .switch .sw{width:46px;height:28px}
+  .bopts .switch .sw::after{width:24px;height:24px}
+  .bopts .switch input:checked + .sw::after{transform:translateX(18px)}
+  .bfound{padding:10px 12px;max-height:34vh;overflow:auto;border-radius:0;border-width:0 0 1px 0}
+  .bf-h{font-size:.74rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tint);margin-bottom:8px}
+  .bf-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .bf-list li{display:grid;gap:8px;padding:12px;border-radius:18px;background:var(--fill)}
+  .bf-a{display:flex;gap:8px;flex-wrap:wrap}
+  .bview{flex:1;min-height:0;position:relative;background:#fff}
+  .bnoapp{position:absolute;inset:0;background:var(--page);color:var(--text2);padding:24px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.97rem}
+  .bmsg{padding:6px 14px;margin:0;min-height:0}
+  .bmsg:empty{display:none}
+
+  video.vid{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0}
+
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important;animation:none !important}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1>VR Duas Telas</h1>
+      <p>Fila de vídeos em tela dupla</p>
+    </div>
+    <div class="hbtns">
+      <button class="icon-btn" id="bOpen" type="button" aria-label="Navegador">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg>
+      </button>
+      <button class="btn solid" id="enter" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5A2.5 2.5 0 0 1 5.5 7h13A2.5 2.5 0 0 1 21 9.5v5a2.5 2.5 0 0 1-2.5 2.5h-3.2a2 2 0 0 1-1.7-1l-.6-1a1.2 1.2 0 0 0-2 0l-.6 1a2 2 0 0 1-1.7 1H5.5A2.5 2.5 0 0 1 3 14.5z"/></svg>
+        Modo VR
+      </button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="player" aria-label="Player">
+      <div class="stage" id="stage" aria-label="Palco com duas telas">
+        <div class="pane" id="pL"><canvas id="cL" width="1280" height="720"></canvas></div>
+        <div class="pane" id="pR"><canvas id="cR" width="1280" height="720"></canvas></div>
+      </div>
+
+      <div class="deck">
+        <div class="now" id="now">Nenhum vídeo na fila</div>
+        <div class="ctl">
+          <div class="seekrow">
+            <span class="t" id="tcur">0:00</span>
+            <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Posição do vídeo">
+            <span class="t" id="tdur">0:00</span>
+          </div>
+          <div class="tbtns">
+            <button class="icon-btn" id="prev" type="button" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4.5" y="5" width="2.6" height="14" rx="1.1"/><path d="M19.5 5.9v12.2a1 1 0 0 1-1.58.81l-8.5-6.1a1 1 0 0 1 0-1.62l8.5-6.1a1 1 0 0 1 1.58.81z"/></svg></button>
+            <button class="icon-btn play" id="play" type="button" aria-label="Reproduzir ou pausar"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11-6.86a1 1 0 0 0 0-1.7l-11-6.86A1 1 0 0 0 8 5.14z"/></svg></button>
+            <button class="icon-btn" id="next" type="button" aria-label="Próximo"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="16.9" y="5" width="2.6" height="14" rx="1.1"/><path d="M4.5 5.9v12.2a1 1 0 0 0 1.58.81l8.5-6.1a1 1 0 0 0 0-1.62l-8.5-6.1A1 1 0 0 0 4.5 5.9z"/></svg></button>
+          </div>
+          <label class="vol" title="Volume">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5H4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/></svg>
+            <input type="range" id="vol" min="0" max="100" value="100" aria-label="Volume">
+          </label>
+        </div>
+        <p class="status" id="msg" aria-live="polite">Adicione links ou arquivos na aba Fila. Sem vídeo, o palco mostra uma grade de teste.</p>
+      </div>
+    </section>
+
+    <main>
+      <nav class="tabs" role="tablist" aria-label="Seções">
+        <button class="tabbtn" role="tab" type="button" data-tab="fila" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r=".6"/><circle cx="3.5" cy="12" r=".6"/><circle cx="3.5" cy="18" r=".6"/></svg>Fila <span class="badge" id="qCount"></span></button>
+        <button class="tabbtn" role="tab" type="button" data-tab="lib" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Biblioteca <span class="badge" id="lCount"></span></button>
+        <button class="tabbtn" role="tab" type="button" data-tab="telas" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Telas</button>
+        <button class="tabbtn" role="tab" type="button" data-tab="gifs" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg>GIFs <span class="badge" id="gCount"></span></button>
+      </nav>
+
+      <!-- FILA -->
+      <section class="tab on" id="tab-fila">
+        <div class="card">
+          <div class="card-h"><h2>Adicionar vídeos</h2></div>
+          <textarea id="url" rows="3" autocomplete="off" spellcheck="false" aria-label="Links dos vídeos"
+            placeholder="Cole links diretos de vídeo, um por linha&#10;https://servidor.com/video1.mp4"></textarea>
+          <div class="actions">
+            <button class="btn solid" id="load" type="button">Adicionar à fila</button>
+            <label class="btn">Escolher arquivos<input type="file" id="file" accept="video/*" multiple></label>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h">
+            <h2>Fila de reprodução</h2>
+            <div class="inline">
+              <select id="loop" aria-label="Ao terminar">
+                <option value="none">Seguir e parar</option>
+                <option value="all">Repetir a fila</option>
+                <option value="one">Repetir o vídeo</option>
+              </select>
+              <button class="btn ghost small" id="clearQ" type="button">Limpar</button>
+            </div>
+          </div>
+          <ul class="queue" id="queue"></ul>
+        </div>
+      </section>
+
+      <!-- BIBLIOTECA -->
+      <section class="tab" id="tab-lib">
+        <div class="card">
+          <div class="card-h"><h2>Salvar no aparelho</h2></div>
+          <p class="hint">Os vídeos escolhidos aqui ficam guardados neste navegador e continuam disponíveis depois de fechar o app. Não precisa de servidor nem de internet para assistir.</p>
+          <div class="actions">
+            <label class="btn solid">Escolher vídeos<input type="file" id="libFile" accept="video/*" multiple></label>
+          </div>
+          <p class="status" id="libMsg" aria-live="polite"></p>
+        </div>
+        <div class="card">
+          <div class="card-h"><h2>Armazenamento</h2></div>
+          <div class="meter"><i id="stBar"></i></div>
+          <p class="status" id="stTxt">Calculando…</p>
+          <p class="status" id="stPersist"></p>
+          <button class="btn small" id="persistBtn" type="button" style="display:none">Proteger contra limpeza automática</button>
+        </div>
+        <div class="card">
+          <div class="card-h"><h2>Seus vídeos</h2><button class="btn ghost small" id="libAll" type="button">Adicionar tudo à fila</button></div>
+          <ul class="lib" id="libList"></ul>
+        </div>
+      </section>
+
+      <!-- TELAS -->
+      <section class="tab" id="tab-telas">
+        <div class="card">
+          <div class="card-h"><h2>Formato do vídeo</h2></div>
+          <div class="grid2">
+            <div class="field">
+              <label class="lbl" for="mode">Como o vídeo é dividido</label>
+              <select id="mode">
+                <option value="2d">Comum (2D): repetir nas duas telas</option>
+                <option value="sbs">3D lado a lado (SBS)</option>
+                <option value="tb">3D cima e baixo (TB)</option>
+              </select>
+            </div>
+            <label class="switch"><input type="checkbox" id="swap"><span class="sw"></span>Trocar olhos (3D)</label>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h2>Ajuste das telas</h2><button class="btn ghost small" id="reset" type="button">Restaurar</button></div>
+          <div class="sliders" id="sliders"></div>
+        </div>
+      </section>
+
+      <!-- GIFS -->
+      <section class="tab" id="tab-gifs">
+        <div class="card">
+          <div class="card-h"><h2>Camada de GIF</h2></div>
+          <label class="switch"><input type="checkbox" id="gifOn"><span class="sw"></span>Mostrar GIF por cima do vídeo</label>
+          <textarea id="gifUrl" rows="2" autocomplete="off" spellcheck="false" aria-label="Links dos GIFs" style="margin-top:8px"
+            placeholder="Cole links diretos de GIF, um por linha"></textarea>
+          <div class="actions">
+            <button class="btn solid" id="gifAdd" type="button">Adicionar GIFs</button>
+            <label class="btn">Escolher arquivos<input type="file" id="gifFile" accept="image/*" multiple></label>
+            <button class="btn ghost" id="gifClear" type="button">Limpar</button>
+          </div>
+          <p class="status" id="gifMsg" aria-live="polite">Toque em um GIF para escolher qual aparece.</p>
+          <ul class="gifs" id="gifList"></ul>
+        </div>
+        <div class="card">
+          <div class="card-h"><h2>Aparência</h2></div>
+          <div class="sliders" id="gifSliders"></div>
+          <div class="grid2" style="margin-top:16px">
+            <div class="field">
+              <label class="lbl" for="gifMode">Troca de GIF</label>
+              <select id="gifMode">
+                <option value="one">Só o escolhido, em loop</option>
+                <option value="cycle">Alternar entre todos</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="lbl" for="gifBlend">Mistura com o vídeo</label>
+              <select id="gifBlend">
+                <option value="normal">Normal</option>
+                <option value="screen">Clarear (screen)</option>
+                <option value="multiply">Escurecer (multiply)</option>
+                <option value="overlay">Sobrepor (overlay)</option>
+                <option value="soft-light">Luz suave (soft-light)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="lbl" for="gifFit">Encaixe na tela</label>
+              <select id="gifFit">
+                <option value="cover">Preencher (corta as bordas)</option>
+                <option value="fill">Esticar até as bordas</option>
+                <option value="contain">Mostrar inteiro</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <details class="help">
+        <summary>Dicas e limites</summary>
+        <ul>
+          <li>Navegador (só no app Android): pesquise ou abra um site, e o app avisa quando achar um vídeo na página, com o botão Reproduzir em VR. Não funciona com serviços de streaming protegidos (Netflix, Prime, Globoplay etc.), e alguns sites bloqueiam o link fora da própria página.</li>
+      <li>Os links precisam apontar direto para o arquivo e ser https. Páginas de sites de vídeo e conteúdo com proteção (DRM) não funcionam.</li>
+          <li>O próximo vídeo da fila é pré-carregado perto do fim do atual, por isso a troca é quase instantânea.</li>
+          <li>No modo VR, toque na tela para mostrar os controles. O botão Ajustes abre os sliders dentro do VR, sincronizados nas duas telas.</li>
+          <li>Teclas no computador: espaço pausa, setas voltam e avançam 10 s, N e P trocam de vídeo, G troca de GIF, F entra e sai do modo VR, S abre os ajustes no VR.</li>
+          <li>GIFs feitos para tocar uma vez só não ficam em loop. Arquivos do aparelho somem da fila ao fechar a página.</li>
+          <li>Use apenas vídeos que você tem direito de assistir.</li>
+        </ul>
+      </details>
+    </main>
+  </div>
+</div>
+
+<div class="browser" id="browser" hidden role="dialog" aria-label="Navegador">
+  <div class="bbar">
+    <button class="icon-btn" id="bClose" type="button" aria-label="Fechar navegador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <button class="icon-btn" id="bBack" type="button" aria-label="Voltar página" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <input class="txt" id="bUrl" type="text" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="Pesquise ou digite um endereço" aria-label="Endereço ou pesquisa">
+    <button class="icon-btn play" id="bGo" type="button" aria-label="Ir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </div>
+  <div class="bopts">
+    <select id="bEngine" aria-label="Buscador">
+      <option value="ddg">DuckDuckGo</option>
+      <option value="google">Google</option>
+      <option value="bing">Bing</option>
+    </select>
+    <label class="switch"><input type="checkbox" id="bAuto"><span class="sw"></span>Tocar sozinho ao achar vídeo</label>
+  </div>
+  <div class="bfound" id="bFound" hidden>
+    <div class="bf-h">Vídeos encontrados <span id="bfCount"></span></div>
+    <ul class="bf-list" id="bfList"></ul>
+  </div>
+  <div class="bview" id="bView">
+    <div class="bnoapp" id="bNoApp" hidden>O navegador interno só funciona no app Android. Aqui no site, abra o vídeo em outra aba, copie o link direto do arquivo e cole na aba Fila.</div>
+  </div>
+  <p class="status bmsg" id="bMsg" aria-live="polite"></p>
+</div>
+
+<video id="v" class="vid" playsinline preload="auto"></video>
+<video id="v2" class="vid" playsinline preload="auto"></video>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const vids = [$("v"), $("v2")];
+  let v = vids[0];                       // vídeo ativo (o outro serve de pré-carga)
+  const stage = $("stage");
+  const panes = [$("pL"), $("pR")];
+  const cvs = [$("cL"), $("cR")];
+  const ctxs = cvs.map(c => c.getContext("2d"));
+  let needDraw = true;
+  const ovls = [];                       // camadas de GIF (uma por olho)
+
+  /* ---------- Ícones ---------- */
+  const FILL = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">';
+  const STR  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  const IC = {
+    play:  FILL + '<path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11-6.86a1 1 0 0 0 0-1.7l-11-6.86A1 1 0 0 0 8 5.14z"/></svg>',
+    pause: FILL + '<rect x="6" y="4.5" width="4.2" height="15" rx="1.3"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.3"/></svg>',
+    prev:  FILL + '<rect x="4.5" y="5" width="2.6" height="14" rx="1.1"/><path d="M19.5 5.9v12.2a1 1 0 0 1-1.58.81l-8.5-6.1a1 1 0 0 1 0-1.62l8.5-6.1a1 1 0 0 1 1.58.81z"/></svg>',
+    next:  FILL + '<rect x="16.9" y="5" width="2.6" height="14" rx="1.1"/><path d="M4.5 5.9v12.2a1 1 0 0 0 1.58.81l8.5-6.1a1 1 0 0 0 0-1.62l-8.5-6.1A1 1 0 0 0 4.5 5.9z"/></svg>',
+    up:    STR + '<path d="M6 15l6-6 6 6"/></svg>',
+    down:  STR + '<path d="M6 9l6 6 6-6"/></svg>',
+    x:     STR + '<path d="M6 6l12 12M18 6L6 18"/></svg>'
+  };
+
+  /* ---------- Ajustes ---------- */
+  const SLIDERS = [
+    {k:"size",   label:"Tamanho das telas",        short:"Tamanho",   min:20,  max:150, step:1,   def:90,  unit:"%"},
+    {k:"width",  label:"Largura",                  short:"Largura",   min:50,  max:150, step:1,   def:100, unit:"%"},
+    {k:"height", label:"Altura",                   short:"Altura",    min:50,  max:150, step:1,   def:100, unit:"%"},
+    {k:"dist",   label:"Distância entre as telas", short:"Distância", min:-30, max:30,  step:0.5, def:0,   unit:"%"},
+    {k:"y",      label:"Posição vertical",         short:"Vertical",  min:-40, max:40,  step:1,   def:0,   unit:"%"},
+    {k:"bright", label:"Brilho",                   short:"Brilho",    min:50,  max:150, step:1,   def:100, unit:"%"},
+    {k:"gif",    label:"Opacidade do GIF",         short:"GIF",       min:0,   max:100, step:1,   def:40,  unit:"%",  box:"gifSliders"},
+    {k:"gifSec", label:"Trocar de GIF a cada",     short:"Troca",     min:2,   max:120, step:1,   def:10,  unit:" s", box:"gifSliders"}
+  ];
+  const DEF = {mode:"2d", swap:false, loop:"none", gifOn:true, gifMode:"one", gifFit:"cover", gifBlend:"normal", gifIdx:0, bEngine:"ddg", bAuto:false};
+  SLIDERS.forEach(s => DEF[s.k] = s.def);
+  let S = Object.assign({}, DEF);
+  try { Object.assign(S, JSON.parse(localStorage.getItem("vr2telas") || "{}")); } catch(e){}
+  const save = () => { try { localStorage.setItem("vr2telas", JSON.stringify(S)); } catch(e){} };
+
+  // Preenchimento colorido da trilha dos sliders
+  function paintRange(el){
+    const mn = parseFloat(el.min) || 0, mx = el.max === "" ? 100 : parseFloat(el.max);
+    const p = mx > mn ? (parseFloat(el.value) - mn) / (mx - mn) * 100 : 0;
+    el.style.setProperty("--p", p + "%");
+  }
+  document.addEventListener("input", e => { if(e.target && e.target.type === "range") paintRange(e.target); });
+
+  const sliderEls = {};   // k -> lista de {inp,out} (página e as duas telas do VR)
+  function syncSliders(k){
+    const s = SLIDERS.find(x => x.k === k);
+    sliderEls[k].forEach(e=>{
+      if(parseFloat(e.inp.value) !== S[k]) e.inp.value = S[k];
+      e.out.textContent = S[k] + s.unit;
+      paintRange(e.inp);
+    });
+  }
+  function bindSlider(s, inp, out){
+    inp.min = s.min; inp.max = s.max; inp.step = s.step; inp.value = S[s.k];
+    inp.setAttribute("aria-label", s.label);
+    out.textContent = S[s.k] + s.unit;
+    paintRange(inp);
+    inp.addEventListener("input", ()=>{
+      S[s.k] = parseFloat(inp.value);
+      syncSliders(s.k);
+      layout(); save();
+      if(s.k === "gifSec") scheduleGif();
+    });
+    (sliderEls[s.k] = sliderEls[s.k] || []).push({inp, out});
+  }
+  SLIDERS.forEach(s=>{
+    const wrap = document.createElement("div");
+    wrap.className = "sl";
+    wrap.innerHTML = '<label><span></span><output></output></label><input type="range">';
+    wrap.querySelector("span").textContent = s.label;
+    bindSlider(s, wrap.querySelector("input"), wrap.querySelector("output"));
+    $(s.box || "sliders").appendChild(wrap);
+  });
+  $("mode").value = S.mode;
+  $("swap").checked = !!S.swap;
+  $("loop").value = S.loop;
+  $("mode").addEventListener("change", ()=>{ S.mode = $("mode").value; sizeCanvases(); save(); });
+  $("swap").addEventListener("change", ()=>{ S.swap = $("swap").checked; needDraw = true; save(); });
+  $("loop").addEventListener("change", ()=>{
+    S.loop = $("loop").value; save();
+    applyLoop();
+    if(spare){ clearSpare(); }
+    maybePreload();
+  });
+  function resetSettings(){
+    const keepLoop = S.loop, keepIdx = S.gifIdx;
+    S = Object.assign({}, DEF, {loop: keepLoop, gifIdx: keepIdx, bEngine: S.bEngine, bAuto: S.bAuto});
+    SLIDERS.forEach(s => syncSliders(s.k));
+    $("mode").value = S.mode; $("swap").checked = S.swap;
+    syncGifUi(); scheduleGif();
+    sizeCanvases(); save();
+  }
+  $("reset").addEventListener("click", resetSettings);
+
+  /* ---------- Abas ---------- */
+  const tabBtns = Array.from(document.querySelectorAll(".tabbtn"));
+  tabBtns.forEach(b => b.addEventListener("click", ()=>{
+    tabBtns.forEach(x => x.setAttribute("aria-selected", String(x === b)));
+    document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.id === "tab-" + b.dataset.tab));
+  }));
+
+  /* ---------- Geometria e desenho ---------- */
+  function geom(){
+    const vw = v.videoWidth, vh = v.videoHeight;
+    if(!vw || !vh) return {has:false, ar:16/9, sw:1280, sh:720, rects:[[0,0],[0,0]]};
+    let sw = vw, sh = vh, ar = vw/vh, rects = [[0,0],[0,0]];
+    if(S.mode === "sbs"){
+      sw = vw/2; rects = [[0,0],[vw/2,0]];
+      ar = (vw/vh > 2.8) ? sw/sh : vw/vh;      // SBS completo x SBS "metade"
+    } else if(S.mode === "tb"){
+      sh = vh/2; rects = [[0,0],[0,vh/2]];
+      ar = (vw/vh < 1.2) ? sw/sh : vw/vh;      // TB completo x TB "metade"
+    }
+    if(S.swap) rects.reverse();
+    return {has:true, ar, sw, sh, rects};
+  }
+
+  function sizeCanvases(){
+    const g = geom();
+    const ch = g.has ? Math.min(Math.round(g.sh), 1080) : 720;
+    const cw = Math.round(ch * g.ar);
+    cvs.forEach(c => { c.width = cw; c.height = ch; });
+    needDraw = true;
+    layout();
+  }
+
+  function layout(){
+    const g = geom();
+    panes.forEach((p,i)=>{
+      const W = p.clientWidth, H = p.clientHeight;
+      if(!W || !H) return;
+      const bw = Math.min(W, H * g.ar), bh = bw / g.ar;
+      const w = bw * S.size/100 * S.width/100;
+      const h = bh * S.size/100 * S.height/100;
+      const dir = i === 0 ? -1 : 1;
+      const dx = dir * (S.dist/100) * W;
+      const dy = (S.y/100) * H;
+      const c = cvs[i];
+      c.style.width = w + "px";
+      c.style.height = h + "px";
+      c.style.transform = `translate(-50%,-50%) translate(${dx}px,${dy}px)`;
+      c.style.filter = S.bright === 100 ? "none" : `brightness(${S.bright}%)`;
+      const o = ovls[i];
+      if(o){
+        o.box.style.width = w + "px";
+        o.box.style.height = h + "px";
+        o.box.style.transform = c.style.transform;
+      }
+    });
+    applyGifOpacity();
+    needDraw = true;
+  }
+
+  function pattern(x, w, h, i){
+    x.fillStyle = "#121923"; x.fillRect(0,0,w,h);
+    x.strokeStyle = "rgba(255,255,255,.10)"; x.lineWidth = 2;
+    const step = h/9;
+    for(let gx = 0; gx <= w; gx += step){ x.beginPath(); x.moveTo(gx,0); x.lineTo(gx,h); x.stroke(); }
+    for(let gy = 0; gy <= h; gy += step){ x.beginPath(); x.moveTo(0,gy); x.lineTo(w,gy); x.stroke(); }
+    x.strokeStyle = "#FFB454"; x.lineWidth = 6; x.strokeRect(3,3,w-6,h-6);
+    x.strokeStyle = "rgba(255,180,84,.75)"; x.lineWidth = 3;
+    x.beginPath(); x.arc(w/2,h/2,h*0.28,0,Math.PI*2); x.stroke();
+    x.beginPath(); x.moveTo(w/2,0); x.lineTo(w/2,h); x.moveTo(0,h/2); x.lineTo(w,h/2); x.stroke();
+    x.fillStyle = "#fff"; x.textAlign = "center"; x.textBaseline = "middle";
+    x.font = "800 " + Math.round(h*0.09) + "px system-ui, sans-serif";
+    x.fillText(i === 0 ? "TELA ESQUERDA" : "TELA DIREITA", w/2, h*0.18);
+    x.font = "600 " + Math.round(h*0.05) + "px system-ui, sans-serif";
+    x.fillText("Grade de teste", w/2, h*0.86);
+  }
+
+  function draw(){
+    const g = geom();
+    cvs.forEach((c,i)=>{
+      const x = ctxs[i];
+      if(g.has && v.readyState >= 2){
+        try { x.drawImage(v, g.rects[i][0], g.rects[i][1], g.sw, g.sh, 0, 0, c.width, c.height); } catch(e){}
+      } else pattern(x, c.width, c.height, i);
+    });
+  }
+
+  function loop(){
+    if(needDraw || !v.paused){ draw(); needDraw = false; }
+    // Troca sem intervalo: quando faltam ~0,1 s e o próximo já está pronto, entra na hora
+    if(spare && !v.paused && !v.loop && isFinite(v.duration) && v.duration > 0 &&
+       v.duration - v.currentTime < 0.12 && spare.el.readyState >= 3){
+      const n = nextIndex();
+      if(n >= 0) goTo(n);
+    }
+    requestAnimationFrame(loop);
+  }
+
+  /* ---------- Fila ---------- */
+  let queue = [];     // {name, src, file}
+  let cur = -1;       // índice do vídeo ativo
+  let spare = null;   // {el, item}: próximo vídeo pré-carregado no outro elemento
+  let volume = 1;
+
+  const msg = (t, cls) => { const m = $("msg"); m.textContent = t; m.className = "status " + (cls || ""); };
+  const ERR = "Não foi possível reproduzir. Confira se o link é direto para o arquivo (.mp4, .webm ou .m3u8), se começa com https e se o servidor permite o acesso.";
+
+  const nameFromUrl = url => {
+    try {
+      const u = new URL(url);
+      const last = decodeURIComponent(u.pathname.split("/").filter(Boolean).pop() || "");
+      return last || u.hostname;
+    } catch(e){ return url; }
+  };
+
+  function saveQueue(){
+    // links ficam como {u}, vídeos da biblioteca como {l}; arquivos temporários não são salvos
+    const a = queue.map(q => q.lib ? {l:q.lib} : (!q.file && !q.temp ? {u:q.src} : null)).filter(Boolean);
+    try { localStorage.setItem("vr2telas_queue", JSON.stringify(a)); } catch(e){}
+  }
+
+  const hasSrc = el => !!(el.getAttribute("src") || el._hls);
+
+  function detach(el){
+    el._tok = (el._tok || 0) + 1;
+    if(el._hls){ try { el._hls.destroy(); } catch(e){} el._hls = null; }
+    el.pause(); el.removeAttribute("src"); el.load();
+  }
+
+  function loadHls(el, url, tok){
+    const go = () => {
+      if(el._tok !== tok) return;           // elemento foi reutilizado enquanto o script carregava
+      if(!window.Hls || !window.Hls.isSupported()){
+        if(el === v) msg("Este navegador não suporta o formato .m3u8.", "bad");
+        return;
+      }
+      const h = new window.Hls();
+      el._hls = h;
+      h.loadSource(url);
+      h.attachMedia(el);
+      h.on(window.Hls.Events.ERROR, (e, d)=>{ if(d && d.fatal) onVideoError(el); });
+    };
+    if(window.Hls) return go();
+    const s = document.createElement("script");
+    s.src = "https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js";
+    s.onload = go;
+    s.onerror = () => { if(el === v) msg("Não consegui carregar o suporte a .m3u8. Verifique a internet.", "bad"); };
+    document.head.appendChild(s);
+  }
+
+  function attach(el, item){
+    detach(el);
+    const tok = el._tok;
+    if(!item.file && !item.lib && /\.m3u8(\?|#|$)/i.test(item.src) && !el.canPlayType("application/vnd.apple.mpegurl")){
+      loadHls(el, item.src, tok);
+    } else {
+      el.src = item.src;
+      el.load();
+    }
+  }
+
+  function applyLoop(){
+    vids.forEach(x => x.loop = false);
+    v.loop = S.loop === "one" || (S.loop === "all" && queue.length === 1);
+  }
+  function applyVol(){ vids.forEach(x => x.volume = volume); }
+  const other = () => vids[0] === v ? vids[1] : vids[0];
+
+  function nextIndex(){
+    if(!queue.length || cur < 0) return -1;
+    if(cur + 1 < queue.length) return cur + 1;
+    return S.loop === "all" ? 0 : -1;
+  }
+
+  function clearSpare(){ if(spare){ detach(spare.el); spare = null; } }
+  function invalidateSpare(){
+    if(spare){
+      const n = nextIndex();
+      if(n < 0 || queue[n] !== spare.item) clearSpare();
+    }
+  }
+  function preloadNext(){
+    if(spare || v.loop) return;
+    const n = nextIndex();
+    if(n < 0 || n === cur) return;
+    const el = other();
+    attach(el, queue[n]);
+    el.preload = "auto";
+    spare = {el, item: queue[n]};
+  }
+  function maybePreload(){
+    const d = v.duration, c = v.currentTime;
+    if(!spare && isFinite(d) && d > 0 && (c/d > 0.4 || d - c < 90)) preloadNext();
+  }
+
+  function goTo(i){
+    if(i < 0 || i >= queue.length) return;
+    if(spare && spare.item === queue[i]){ swapToSpare(i); return; }
+    clearSpare();
+    attach(v, queue[i]);
+    cur = i;
+    applyLoop(); applyVol();
+    msg(`Carregando ${i+1}/${queue.length}: ${queue[i].name}`);
+    renderQueue(); updateNow(); updatePlayUi();
+    v.play().catch(()=>{});
+  }
+
+  function swapToSpare(i){
+    const old = v, nw = spare.el;
+    spare = null;
+    v = nw; cur = i;
+    applyLoop(); applyVol();
+    let pr;
+    try { pr = nw.play(); } catch(e){}
+    if(pr && pr.then){
+      pr.then(()=> detach(old)).catch(()=>{
+        // navegador bloqueou o play no outro elemento: carrega no mesmo elemento
+        v = old; detach(nw);
+        attach(old, queue[i]); applyLoop(); applyVol();
+        old.play().catch(()=>{});
+      });
+    } else detach(old);
+    if(nw.readyState >= 1) sizeCanvases();
+    needDraw = true;
+    renderQueue(); updateNow(); updatePlayUi(); updateTime();
+    msg(`Tocando ${i+1}/${queue.length}: ${queue[i].name}`, "ok");
+  }
+
+  function onVideoError(el){
+    if(el !== v){ if(spare && spare.el === el) clearSpare(); return; }
+    if(!hasSrc(el)) return;
+    const failed = cur, n = cur + 1;
+    if(queue.length > 1 && n < queue.length){
+      msg(`Erro em "${queue[failed] ? queue[failed].name : "vídeo"}". Pulando para o próximo…`, "bad");
+      setTimeout(()=>{ if(cur === failed && v === el) goTo(n); }, 1200);
+    } else msg(ERR, "bad");
+  }
+
+  vids.forEach(el=>{
+    el.addEventListener("loadedmetadata", ()=>{
+      if(el !== v) return;
+      sizeCanvases();
+      if(cur >= 0 && queue[cur]) msg(`Tocando ${cur+1}/${queue.length}: ${queue[cur].name} (${el.videoWidth}×${el.videoHeight})`, "ok");
+    });
+    el.addEventListener("loadeddata", ()=>{ if(el === v) needDraw = true; });
+    el.addEventListener("seeked", ()=>{ if(el === v) needDraw = true; });
+    el.addEventListener("error", ()=>{ if(hasSrc(el)) onVideoError(el); });
+    el.addEventListener("play", ()=>{ if(el === v) updatePlayUi(); });
+    el.addEventListener("pause", ()=>{ if(el === v) updatePlayUi(); });
+    el.addEventListener("durationchange", ()=>{ if(el === v) updateTime(); });
+    el.addEventListener("timeupdate", ()=>{ if(el === v){ updateTime(); maybePreload(); } });
+    el.addEventListener("ended", ()=>{
+      if(el !== v) return;
+      const n = nextIndex();
+      if(n >= 0) goTo(n);
+      else { msg("Fila concluída.", "ok"); updatePlayUi(); }
+    });
+  });
+
+  /* ---------- Adicionar, mover e remover ---------- */
+  function afterAdd(first, added, blocked){
+    saveQueue(); invalidateSpare(); applyLoop(); renderQueue(); updateNow();
+    if(added && (cur < 0 || !hasSrc(v) || v.ended)){ goTo(first); return; }
+    let t = added ? `${added} vídeo(s) adicionado(s) à fila.` : "";
+    if(blocked) t += (t ? " " : "") + `${blocked} link(s) ignorado(s): use links https diretos para o vídeo.`;
+    msg(t || "Nada para adicionar.", added ? "ok" : "bad");
+  }
+
+  function addUrls(text){
+    const urls = text.split(/\s+/).filter(Boolean);
+    if(!urls.length){ msg("Cole pelo menos um link.", "bad"); return; }
+    const first = queue.length;
+    let added = 0, blocked = 0;
+    urls.forEach(u=>{
+      const ok = /^https?:\/\//i.test(u) && !(location.protocol === "https:" && /^http:\/\//i.test(u));
+      if(!ok){ blocked++; return; }
+      queue.push({name:nameFromUrl(u), src:u, file:false});
+      added++;
+    });
+    if(added) $("url").value = "";
+    afterAdd(first, added, blocked);
+  }
+
+  $("load").addEventListener("click", () => addUrls($("url").value));
+  $("file").addEventListener("change", e=>{
+    const files = Array.from(e.target.files || []);
+    if(!files.length) return;
+    const first = queue.length;
+    files.forEach(f => queue.push({name:f.name, src:URL.createObjectURL(f), file:true}));
+    e.target.value = "";
+    afterAdd(first, files.length, 0);
+  });
+
+  function moveItem(i, j){
+    if(j < 0 || j >= queue.length) return;
+    const t = queue[i]; queue[i] = queue[j]; queue[j] = t;
+    if(cur === i) cur = j; else if(cur === j) cur = i;
+    saveQueue(); invalidateSpare(); renderQueue(); updateNow();
+  }
+
+  function removeItem(i){
+    const item = queue[i];
+    if(!item) return;
+    if(item.file) URL.revokeObjectURL(item.src);
+    const wasCur = i === cur;
+    queue.splice(i, 1);
+    saveQueue();
+    if(wasCur){
+      clearSpare(); detach(v); cur = -1;
+      applyLoop();
+      if(queue.length) goTo(Math.min(i, queue.length - 1));
+      else { msg("A fila está vazia."); sizeCanvases(); updatePlayUi(); }
+    } else {
+      if(i < cur) cur--;
+      invalidateSpare(); applyLoop();
+    }
+    renderQueue(); updateNow();
+  }
+
+  $("clearQ").addEventListener("click", ()=>{
+    queue.forEach(q => { if(q.file) URL.revokeObjectURL(q.src); });
+    queue = []; cur = -1;
+    clearSpare(); detach(v);
+    saveQueue(); applyLoop(); renderQueue(); updateNow(); sizeCanvases(); updatePlayUi();
+    msg("Fila limpa.");
+  });
+
+  function renderQueue(){
+    const ul = $("queue");
+    ul.innerHTML = "";
+    $("qCount").textContent = queue.length ? String(queue.length) : "";
+    ul.classList.toggle("playing", !v.paused);
+    if(!queue.length){
+      const li = document.createElement("li");
+      li.className = "empty";
+      li.textContent = "A fila está vazia. Adicione links ou arquivos acima.";
+      ul.appendChild(li);
+      return;
+    }
+    queue.forEach((q, i)=>{
+      const li = document.createElement("li");
+      if(i === cur) li.className = "cur";
+      li.dataset.i = i;
+      li.innerHTML = '<span class="qn"></span><span class="qt"></span><span class="qb">' +
+        '<button type="button" data-q="up" aria-label="Subir">' + IC.up + '</button>' +
+        '<button type="button" data-q="down" aria-label="Descer">' + IC.down + '</button>' +
+        '<button type="button" data-q="del" aria-label="Remover">' + IC.x + '</button></span>';
+      const n = li.children[0];
+      if(i === cur) n.innerHTML = '<span class="eq"><i></i><i></i><i></i></span>';
+      else n.textContent = String(i + 1);
+      li.children[1].textContent = q.name;
+      li.children[1].title = q.name;
+      ul.appendChild(li);
+    });
+  }
+
+  $("queue").addEventListener("click", e=>{
+    const li = e.target.closest("li[data-i]");
+    if(!li) return;
+    const i = parseInt(li.dataset.i, 10);
+    const b = e.target.closest("button[data-q]");
+    if(b){
+      const a = b.dataset.q;
+      if(a === "up") moveItem(i, i - 1);
+      else if(a === "down") moveItem(i, i + 1);
+      else if(a === "del") removeItem(i);
+    } else goTo(i);
+  });
+
+  function updateNow(){
+    $("now").textContent = (cur >= 0 && queue[cur])
+      ? `${cur + 1}/${queue.length} · ${queue[cur].name}`
+      : (queue.length ? `${queue.length} na fila · toque em Play` : "Nenhum vídeo na fila");
+  }
+
+  /* ---------- Reprodução ---------- */
+  const fmt = t => {
+    if(!isFinite(t)) return "0:00";
+    t = Math.floor(t);
+    const h = Math.floor(t/3600), m = Math.floor(t%3600/60), s = t%60;
+    return (h ? h + ":" + String(m).padStart(2,"0") : m) + ":" + String(s).padStart(2,"0");
+  };
+  let seeking = false;
+
+  function togglePlay(){
+    if(!hasSrc(v)){ if(queue.length) goTo(cur >= 0 ? cur : 0); return; }
+    if(v.paused) v.play().catch(()=>{}); else v.pause();
+  }
+  function prevItem(){
+    if(cur < 0){ return; }
+    if(v.currentTime > 3 || cur === 0) v.currentTime = 0; else goTo(cur - 1);
+  }
+  function nextItem(){
+    if(cur < 0){ if(queue.length) goTo(0); return; }
+    const n = nextIndex();
+    if(n >= 0) goTo(n); else msg("Este é o último vídeo da fila.");
+  }
+  function updatePlayUi(){
+    const icon = v.paused ? IC.play : IC.pause;
+    $("play").innerHTML = icon;
+    $("play").setAttribute("aria-label", v.paused ? "Reproduzir" : "Pausar");
+    document.querySelectorAll(".hud .pp").forEach(b => b.innerHTML = icon);
+    $("queue").classList.toggle("playing", !v.paused);
+  }
+  function updateTime(){
+    const d = v.duration, c = v.currentTime;
+    $("tcur").textContent = fmt(c);
+    $("tdur").textContent = fmt(d);
+    if(!seeking && isFinite(d) && d > 0){ $("seek").value = Math.round(c/d*1000); paintRange($("seek")); }
+    const pct = (isFinite(d) && d > 0) ? c/d*100 : 0;
+    document.querySelectorAll(".hud .bar i").forEach(i => i.style.width = pct + "%");
+  }
+
+  $("play").addEventListener("click", togglePlay);
+  $("prev").addEventListener("click", prevItem);
+  $("next").addEventListener("click", nextItem);
+  $("seek").addEventListener("input", ()=>{
+    seeking = true;
+    if(isFinite(v.duration)) v.currentTime = $("seek").value/1000 * v.duration;
+  });
+  $("seek").addEventListener("change", ()=>{ seeking = false; });
+  $("vol").addEventListener("input", ()=>{ volume = $("vol").value/100; applyVol(); });
+
+  /* ---------- Biblioteca local (IndexedDB) ---------- */
+  let db = null;
+  let libItems = [];                 // metadados dos vídeos salvos (sem o arquivo)
+  const libUrls = new Map();         // id -> blob URL em uso
+  const lmsg = (t, cls) => { const m = $("libMsg"); m.textContent = t; m.className = "status " + (cls || ""); };
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const fmtBytes = n => {
+    if(!n) return "0 MB";
+    const u = ["B","KB","MB","GB","TB"]; let i = 0;
+    while(n >= 1024 && i < u.length - 1){ n /= 1024; i++; }
+    return (n >= 100 || i === 0 ? n.toFixed(0) : n.toFixed(1)) + " " + u[i];
+  };
+
+  function openDb(){
+    return new Promise((resolve, reject)=>{
+      if(!window.indexedDB){ reject(new Error("IndexedDB indisponível")); return; }
+      const r = indexedDB.open("vr2telas-lib", 1);
+      r.onupgradeneeded = () => {
+        r.result.createObjectStore("meta", {keyPath:"id"});
+        r.result.createObjectStore("blobs", {keyPath:"id"});
+      };
+      r.onsuccess = () => resolve(r.result);
+      r.onerror = () => reject(r.error);
+      r.onblocked = () => reject(new Error("bloqueado"));
+    });
+  }
+  function tx(stores, mode, fn){
+    return new Promise((resolve, reject)=>{
+      const t = db.transaction(stores, mode);
+      t.oncomplete = () => resolve();
+      t.onerror = () => reject(t.error);
+      t.onabort = () => reject(t.error || new Error("abortado"));
+      try { fn(t); } catch(e){ reject(e); }
+    });
+  }
+  function libList(){
+    return new Promise((res, rej)=>{
+      const r = db.transaction("meta").objectStore("meta").getAll();
+      r.onsuccess = () => res(r.result.sort((a,b) => a.added - b.added));
+      r.onerror = () => rej(r.error);
+    });
+  }
+  function libGetBlob(id){
+    return new Promise((res, rej)=>{
+      const r = db.transaction("blobs").objectStore("blobs").get(id);
+      r.onsuccess = () => res(r.result || null);
+      r.onerror = () => rej(r.error);
+    });
+  }
+  async function libUrl(id){
+    if(libUrls.has(id)) return libUrls.get(id);
+    const rec = await libGetBlob(id);
+    if(!rec) return null;
+    const url = URL.createObjectURL(rec.blob);
+    libUrls.set(id, url);
+    return url;
+  }
+
+  // Miniatura e duração do vídeo antes de salvar
+  function probe(file){
+    return new Promise(res=>{
+      const url = URL.createObjectURL(file);
+      const el = document.createElement("video");
+      el.preload = "metadata"; el.muted = true; el.playsInline = true;
+      let done = false;
+      const dur = () => isFinite(el.duration) ? el.duration : null;
+      const finish = (thumb) => {
+        if(done) return; done = true;
+        clearTimeout(to);
+        const d = dur();
+        el.removeAttribute("src"); el.load(); URL.revokeObjectURL(url);
+        res({thumb, duration:d});
+      };
+      const to = setTimeout(()=> finish(null), 6000);
+      el.onloadedmetadata = () => {
+        try { el.currentTime = isFinite(el.duration) ? Math.min(el.duration * 0.1, 10) : 0.1; }
+        catch(e){ finish(null); }
+      };
+      el.onseeked = () => {
+        try {
+          const c = document.createElement("canvas");
+          const w = 208, h = Math.round(w * (el.videoHeight / el.videoWidth)) || 117;
+          c.width = w; c.height = h;
+          c.getContext("2d").drawImage(el, 0, 0, w, h);
+          finish(c.toDataURL("image/jpeg", 0.72));
+        } catch(e){ finish(null); }
+      };
+      el.onerror = () => finish(null);
+      el.src = url;
+    });
+  }
+
+  async function libAdd(file){
+    const id = newId();
+    const info = await probe(file);
+    await tx(["meta","blobs"], "readwrite", t=>{
+      t.objectStore("blobs").put({id, blob:file});
+      t.objectStore("meta").put({id, name:file.name, size:file.size, type:file.type, added:Date.now(), duration:info.duration, thumb:info.thumb});
+    });
+  }
+
+  async function refreshStorage(){
+    const total = libItems.reduce((a, m) => a + (m.size || 0), 0);
+    let txt = `${libItems.length} vídeo(s) salvo(s) · ${fmtBytes(total)}`;
+    try {
+      if(navigator.storage && navigator.storage.estimate){
+        const e = await navigator.storage.estimate();
+        const u = e.usage || 0, q = e.quota || 0;
+        $("stBar").style.width = (q ? Math.min(100, u / q * 100) : 0) + "%";
+        if(q) txt += ` · o navegador usa ${fmtBytes(u)} de cerca de ${fmtBytes(q)} disponíveis`;
+      }
+      if(navigator.storage && navigator.storage.persisted){
+        const per = await navigator.storage.persisted();
+        $("stPersist").textContent = per
+          ? "Protegido: o navegador não apaga esses vídeos por conta própria."
+          : "Não protegido: o navegador pode apagar os vídeos se faltar espaço.";
+        $("persistBtn").style.display = per ? "none" : "inline-flex";
+      }
+    } catch(e){}
+    $("stTxt").textContent = txt;
+  }
+  $("persistBtn").addEventListener("click", async ()=>{
+    try { await navigator.storage.persist(); } catch(e){}
+    refreshStorage();
+  });
+
+  function renderLib(){
+    const ul = $("libList");
+    ul.innerHTML = "";
+    $("lCount").textContent = libItems.length ? String(libItems.length) : "";
+    if(!libItems.length){
+      const li = document.createElement("li");
+      li.className = "empty";
+      li.textContent = db ? "Nenhum vídeo salvo ainda. Toque em Escolher vídeos." : "Armazenamento indisponível neste navegador.";
+      ul.appendChild(li);
+      return;
+    }
+    libItems.forEach(m=>{
+      const li = document.createElement("li");
+      li.dataset.id = m.id;
+      li.innerHTML = '<img class="lth" alt=""><div><div class="lname"></div><div class="lsub"></div></div>' +
+        '<div class="lact">' +
+        '<button type="button" class="btn small solid" data-l="play">Tocar agora</button>' +
+        '<button type="button" class="btn small" data-l="add">Adicionar à fila</button>' +
+        '<button type="button" class="btn small ghost" data-l="del">Apagar</button></div>';
+      const img = li.querySelector("img");
+      if(m.thumb) img.src = m.thumb; else img.removeAttribute("src");
+      li.querySelector(".lname").textContent = m.name;
+      li.querySelector(".lsub").textContent = fmtBytes(m.size) + (m.duration ? " · " + fmt(m.duration) : "");
+      ul.appendChild(li);
+    });
+  }
+
+  async function libEnqueue(id, playNow){
+    const meta = libItems.find(x => x.id === id);
+    if(!meta) return;
+    let url = null;
+    try { url = await libUrl(id); } catch(e){}
+    if(!url){ lmsg("Não encontrei esse vídeo no armazenamento.", "bad"); return; }
+    const first = queue.length;
+    queue.push({name:meta.name, src:url, file:false, lib:id});
+    if(playNow){
+      saveQueue(); invalidateSpare(); applyLoop(); renderQueue(); updateNow();
+      goTo(first);
+      if(window.innerWidth < 1000) window.scrollTo({top:0, behavior:"smooth"});
+    } else afterAdd(first, 1, 0);
+  }
+
+  async function libDelete(id){
+    for(let i = queue.length - 1; i >= 0; i--) if(queue[i].lib === id) removeItem(i);
+    const u = libUrls.get(id);
+    if(u){ URL.revokeObjectURL(u); libUrls.delete(id); }
+    try {
+      await tx(["meta","blobs"], "readwrite", t=>{
+        t.objectStore("meta").delete(id);
+        t.objectStore("blobs").delete(id);
+      });
+    } catch(e){ lmsg("Não consegui apagar esse vídeo.", "bad"); return; }
+    libItems = libItems.filter(x => x.id !== id);
+    renderLib(); refreshStorage();
+    lmsg("Vídeo apagado da biblioteca.", "ok");
+  }
+
+  $("libList").addEventListener("click", e=>{
+    const b = e.target.closest("button[data-l]");
+    const li = e.target.closest("li[data-id]");
+    if(!b || !li) return;
+    const id = li.dataset.id, a = b.dataset.l;
+    if(a === "play") libEnqueue(id, true);
+    else if(a === "add") libEnqueue(id, false);
+    else if(a === "del"){
+      // toque duplo para confirmar
+      if(b.dataset.armed){ libDelete(id); return; }
+      b.dataset.armed = "1"; b.textContent = "Confirmar?"; b.classList.add("danger"); b.classList.remove("ghost");
+      setTimeout(()=>{
+        if(!b.isConnected) return;
+        delete b.dataset.armed; b.textContent = "Apagar"; b.classList.remove("danger"); b.classList.add("ghost");
+      }, 3000);
+    }
+  });
+
+  $("libAll").addEventListener("click", async ()=>{
+    if(!libItems.length){ lmsg("A biblioteca está vazia.", "bad"); return; }
+    const first = queue.length;
+    let n = 0;
+    for(const m of libItems){
+      let url = null;
+      try { url = await libUrl(m.id); } catch(e){}
+      if(url){ queue.push({name:m.name, src:url, file:false, lib:m.id}); n++; }
+    }
+    afterAdd(first, n, 0);
+  });
+
+  $("libFile").addEventListener("change", async e=>{
+    const files = Array.from(e.target.files || []);
+    e.target.value = "";
+    if(!files.length) return;
+    if(!db){ lmsg("O armazenamento não está disponível neste navegador (modo anônimo pode bloquear).", "bad"); return; }
+    try { if(navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch(err){}
+    let ok = 0, dup = 0, fail = 0, noSpace = false;
+    for(let i = 0; i < files.length; i++){
+      const f = files[i];
+      if(libItems.some(m => m.name === f.name && m.size === f.size)){ dup++; continue; }
+      lmsg(`Salvando ${i + 1}/${files.length}: ${f.name}…`);
+      try { await libAdd(f); ok++; libItems = await libList(); renderLib(); }
+      catch(err){ fail++; if(err && err.name === "QuotaExceededError") noSpace = true; }
+    }
+    renderLib(); refreshStorage();
+    let t = ok ? `${ok} vídeo(s) salvo(s).` : "";
+    if(dup) t += (t ? " " : "") + `${dup} já estava(m) na biblioteca.`;
+    if(fail) t += (t ? " " : "") + (noSpace ? `${fail} não coube(ram): sem espaço no armazenamento.` : `${fail} não foi/foram salvo(s).`);
+    lmsg(t || "Nada foi salvo.", fail ? "bad" : "ok");
+  });
+
+  async function initLibrary(){
+    try {
+      db = await openDb();
+      libItems = await libList();
+    } catch(e){ db = null; libItems = []; }
+    renderLib();
+    refreshStorage();
+    // restaura a fila: links e vídeos da biblioteca, na ordem em que estavam
+    let raw = [];
+    try { raw = JSON.parse(localStorage.getItem("vr2telas_queue") || "[]"); } catch(e){}
+    if(!Array.isArray(raw)) raw = [];
+    for(const r of raw){
+      const u = typeof r === "string" ? r : (r && r.u);
+      if(u){ queue.push({name:nameFromUrl(u), src:u, file:false}); continue; }
+      if(r && r.l && db){
+        const m = libItems.find(x => x.id === r.l);
+        if(!m) continue;
+        let url = null;
+        try { url = await libUrl(r.l); } catch(e){}
+        if(url) queue.push({name:m.name, src:url, file:false, lib:r.l});
+      }
+    }
+    applyLoop(); renderQueue(); updateNow();
+  }
+
+  /* ---------- Camadas de GIF ---------- */
+  let gifs = [];      // {name, src, file}
+  let gifIdx = 0;
+  let gifTimer = null;
+  const gmsg = (t, cls) => { const m = $("gifMsg"); m.textContent = t; m.className = "status " + (cls || ""); };
+
+  function saveGifs(){
+    try { localStorage.setItem("vr2telas_gifs", JSON.stringify(gifs.filter(g => !g.file).map(g => g.src))); } catch(e){}
+  }
+  function loadSavedGifs(){
+    try {
+      const a = JSON.parse(localStorage.getItem("vr2telas_gifs") || "[]");
+      if(Array.isArray(a)) a.forEach(u => { if(typeof u === "string") gifs.push({name:nameFromUrl(u), src:u, file:false}); });
+    } catch(e){}
+  }
+  function syncGifUi(){
+    $("gifOn").checked = !!S.gifOn;
+    $("gifMode").value = S.gifMode;
+    $("gifBlend").value = S.gifBlend;
+    $("gifFit").value = S.gifFit;
+  }
+
+  function applyGifOpacity(){
+    const show = !!S.gifOn && gifs.length > 0;
+    ovls.forEach(o=>{
+      o.box.style.display = show ? "block" : "none";
+      o.box.style.opacity = show ? String(S.gif / 100) : "0";
+      o.box.style.mixBlendMode = S.gifBlend;
+      o.img.style.objectFit = S.gifFit;
+    });
+  }
+
+  function showGif(i){
+    gifIdx = i; S.gifIdx = i; save();
+    renderGifs();
+    const apply = () => {
+      const g = gifs[gifIdx];
+      if(!g) return;
+      ovls.forEach(o => { if(o.img.getAttribute("src") !== g.src) o.img.src = g.src; });
+    };
+    const visible = S.gifOn && ovls[0] && ovls[0].img.getAttribute("src");
+    if(visible){
+      // some e volta com suavidade ao trocar de GIF
+      ovls.forEach(o => { o.box.classList.add("fade"); o.box.style.opacity = "0"; });
+      setTimeout(()=>{
+        apply(); applyGifOpacity();
+        setTimeout(()=> ovls.forEach(o => o.box.classList.remove("fade")), 400);
+      }, 300);
+    } else { apply(); applyGifOpacity(); }
+  }
+
+  function scheduleGif(){
+    clearTimeout(gifTimer); gifTimer = null;
+    if(S.gifMode === "cycle" && S.gifOn && gifs.length > 1){
+      gifTimer = setTimeout(()=> nextGif(), Math.max(2, S.gifSec) * 1000);
+    }
+  }
+  function nextGif(){
+    if(!gifs.length) return;
+    showGif((gifIdx + 1) % gifs.length);
+    scheduleGif();
+  }
+  function actGif(){
+    if(!gifs.length) return;
+    if(!S.gifOn){ S.gifOn = true; syncGifUi(); applyGifOpacity(); save(); scheduleGif(); return; }
+    nextGif();
+  }
+
+  function renderGifs(){
+    const ul = $("gifList");
+    ul.innerHTML = "";
+    $("gCount").textContent = gifs.length ? String(gifs.length) : "";
+    if(!gifs.length){
+      const li = document.createElement("li");
+      li.className = "empty";
+      li.textContent = "Nenhum GIF. Adicione links ou arquivos acima.";
+      ul.appendChild(li);
+      return;
+    }
+    gifs.forEach((g, i)=>{
+      const li = document.createElement("li");
+      if(i === gifIdx) li.className = "cur";
+      li.dataset.i = i;
+      li.innerHTML = '<img class="gth" alt="" loading="lazy"><span class="qt"></span>' +
+        '<button type="button" class="gx" data-g="del" aria-label="Remover GIF">' + IC.x + '</button>';
+      li.querySelector("img").src = g.src;
+      const t = li.querySelector(".qt");
+      t.textContent = g.name;
+      t.title = g.name;
+      ul.appendChild(li);
+    });
+  }
+
+  function afterGifAdd(wasEmpty, added, blocked){
+    saveGifs(); renderGifs();
+    if(added && wasEmpty){
+      S.gifOn = true; syncGifUi();
+      showGif(0);
+    }
+    scheduleGif();
+    let t = added ? `${added} GIF(s) adicionado(s).` : "";
+    if(blocked) t += (t ? " " : "") + `${blocked} link(s) ignorado(s): use links https diretos para o GIF.`;
+    gmsg(t || "Nada para adicionar.", added ? "ok" : "bad");
+  }
+
+  $("gifAdd").addEventListener("click", ()=>{
+    const urls = $("gifUrl").value.split(/\s+/).filter(Boolean);
+    if(!urls.length){ gmsg("Cole pelo menos um link.", "bad"); return; }
+    const wasEmpty = gifs.length === 0;
+    let added = 0, blocked = 0;
+    urls.forEach(u=>{
+      const ok = /^https?:\/\//i.test(u) && !(location.protocol === "https:" && /^http:\/\//i.test(u));
+      if(!ok){ blocked++; return; }
+      gifs.push({name:nameFromUrl(u), src:u, file:false});
+      added++;
+    });
+    if(added) $("gifUrl").value = "";
+    afterGifAdd(wasEmpty, added, blocked);
+  });
+  $("gifFile").addEventListener("change", e=>{
+    const files = Array.from(e.target.files || []);
+    if(!files.length) return;
+    const wasEmpty = gifs.length === 0;
+    files.forEach(f => gifs.push({name:f.name, src:URL.createObjectURL(f), file:true}));
+    e.target.value = "";
+    afterGifAdd(wasEmpty, files.length, 0);
+  });
+  $("gifClear").addEventListener("click", ()=>{
+    gifs.forEach(g => { if(g.file) URL.revokeObjectURL(g.src); });
+    gifs = []; gifIdx = 0;
+    ovls.forEach(o => o.img.removeAttribute("src"));
+    saveGifs(); renderGifs(); applyGifOpacity(); scheduleGif();
+    gmsg("GIFs removidos.");
+  });
+  $("gifList").addEventListener("click", e=>{
+    const li = e.target.closest("li[data-i]");
+    if(!li) return;
+    const i = parseInt(li.dataset.i, 10);
+    if(e.target.closest("button[data-g]")){
+      const g = gifs[i];
+      if(g && g.file) URL.revokeObjectURL(g.src);
+      gifs.splice(i, 1);
+      saveGifs();
+      if(!gifs.length){
+        gifIdx = 0; ovls.forEach(o => o.img.removeAttribute("src"));
+        renderGifs(); applyGifOpacity();
+      } else {
+        if(i < gifIdx) gifIdx--;
+        showGif(Math.min(gifIdx, gifs.length - 1));
+      }
+      scheduleGif();
+    } else {
+      showGif(i);
+      if(!S.gifOn){ S.gifOn = true; syncGifUi(); applyGifOpacity(); }
+      scheduleGif();
+      gmsg("GIF escolhido: " + gifs[i].name, "ok");
+    }
+  });
+  $("gifOn").addEventListener("change", ()=>{ S.gifOn = $("gifOn").checked; applyGifOpacity(); scheduleGif(); save(); });
+  $("gifMode").addEventListener("change", ()=>{ S.gifMode = $("gifMode").value; scheduleGif(); save(); });
+  $("gifBlend").addEventListener("change", ()=>{ S.gifBlend = $("gifBlend").value; applyGifOpacity(); save(); });
+  $("gifFit").addEventListener("change", ()=>{ S.gifFit = $("gifFit").value; applyGifOpacity(); save(); });
+
+  /* ---------- HUD e ajustes dentro de cada tela ---------- */
+  panes.forEach(p=>{
+    const box = document.createElement("div");
+    box.className = "ovl";
+    const img = document.createElement("img");
+    img.alt = ""; img.decoding = "async";
+    box.appendChild(img);
+    p.appendChild(box);
+    ovls.push({box, img});
+
+    const h = document.createElement("div");
+    h.className = "hud";
+    h.innerHTML = '<div class="bar"><i></i></div><div class="btns">' +
+      '<button type="button" data-act="prev" aria-label="Anterior">' + IC.prev + '</button>' +
+      '<button type="button" data-act="back">−10</button>' +
+      '<button type="button" data-act="play" class="pp" aria-label="Play ou pausa">' + IC.play + '</button>' +
+      '<button type="button" data-act="fwd">+10</button>' +
+      '<button type="button" data-act="next" aria-label="Próximo">' + IC.next + '</button>' +
+      '<button type="button" data-act="gif">GIF</button>' +
+      '<button type="button" data-act="set">Ajustes</button>' +
+      '<button type="button" data-act="exit">Sair</button></div>';
+    p.appendChild(h);
+
+    const panel = document.createElement("div");
+    panel.className = "vrset";
+    panel.innerHTML = '<div class="vh"><b>Ajustes</b><button type="button" data-act="reset">Restaurar</button></div>';
+    SLIDERS.forEach(s=>{
+      const r = document.createElement("div");
+      r.className = "vr-row";
+      r.innerHTML = '<span></span><input type="range"><output></output>';
+      r.querySelector("span").textContent = s.short;
+      bindSlider(s, r.querySelector("input"), r.querySelector("output"));
+      panel.appendChild(r);
+    });
+    p.appendChild(panel);
+  });
+
+  let hudTimer = null;
+  function showHud(){
+    stage.classList.add("hud-on");
+    clearTimeout(hudTimer);
+    // com o painel de ajustes aberto, os controles ficam fixos
+    if(!stage.classList.contains("set-on")){
+      hudTimer = setTimeout(()=> stage.classList.remove("hud-on"), 4500);
+    }
+  }
+  function hideHud(){
+    clearTimeout(hudTimer);
+    stage.classList.remove("hud-on", "set-on");
+  }
+
+  function act(a){
+    if(a === "play") togglePlay();
+    else if(a === "prev") prevItem();
+    else if(a === "next") nextItem();
+    else if(a === "back") v.currentTime = Math.max(0, v.currentTime - 10);
+    else if(a === "fwd") v.currentTime = Math.min(v.duration || 1e9, v.currentTime + 10);
+    else if(a === "gif") actGif();
+    else if(a === "set") stage.classList.toggle("set-on");
+    else if(a === "reset") resetSettings();
+    else if(a === "exit") exitVR();
+  }
+
+  stage.addEventListener("click", e=>{
+    if(e.target.closest(".vrset input")) return;   // arrastar slider não alterna controles
+    const b = e.target.closest("[data-act]");
+    if(b){ act(b.dataset.act); if(stage.classList.contains("vr")) showHud(); return; }
+    if(e.target.closest(".vrset")) return;
+    if(stage.classList.contains("vr")){
+      stage.classList.contains("hud-on") ? hideHud() : showHud();
+    } else togglePlay();
+  });
+
+  /* ---------- Modo VR ---------- */
+  let wake = null;
+  async function enterVR(){
+    stage.classList.add("vr");
+    document.body.classList.add("lock");
+    try { await stage.requestFullscreen({navigationUI:"hide"}); } catch(e){}
+    try { await screen.orientation.lock("landscape"); } catch(e){}
+    try { wake = await navigator.wakeLock.request("screen"); } catch(e){}
+    layout();
+    showHud();
+  }
+  function exitVR(){
+    hideHud();
+    stage.classList.remove("vr");
+    document.body.classList.remove("lock");
+    if(document.fullscreenElement){ try { document.exitFullscreen(); } catch(e){} }
+    try { screen.orientation.unlock(); } catch(e){}
+    if(wake){ try { wake.release(); } catch(e){} wake = null; }
+    layout();
+  }
+  document.addEventListener("fullscreenchange", ()=>{
+    if(!document.fullscreenElement && stage.classList.contains("vr")) exitVR();
+    else layout();
+  });
+  $("enter").addEventListener("click", enterVR);
+
+  document.addEventListener("keydown", e=>{
+    const tag = (e.target.tagName || "").toLowerCase();
+    if(tag === "textarea" || (tag === "input" && e.target.type === "text")) return;
+    const k = e.key.toLowerCase();
+    if(e.code === "Space" && tag !== "button" && tag !== "select"){ e.preventDefault(); togglePlay(); }
+    else if(e.key === "ArrowLeft" && tag !== "input"){ act("back"); }
+    else if(e.key === "ArrowRight" && tag !== "input"){ act("fwd"); }
+    else if(k === "n" && tag !== "input"){ nextItem(); }
+    else if(k === "p" && tag !== "input"){ prevItem(); }
+    else if(k === "g" && tag !== "input"){ actGif(); }
+    else if(k === "f" && tag !== "input"){ stage.classList.contains("vr") ? exitVR() : enterVR(); }
+    else if(k === "s" && tag !== "input" && stage.classList.contains("vr")){ act("set"); showHud(); }
+    else if(e.key === "Escape" && stage.classList.contains("vr")){ exitVR(); }
+  });
+
+  window.addEventListener("resize", layout);
+  window.addEventListener("orientationchange", ()=> setTimeout(layout, 250));
+  if(window.ResizeObserver) new ResizeObserver(layout).observe(stage);
+
+  /* ---------- Navegador interno (só no app Android) ---------- */
+  const cap = window.Capacitor;
+  const MB = (cap && cap.isNativePlatform && cap.isNativePlatform() && cap.Plugins) ? cap.Plugins.MediaBrowser : null;
+  const ENGINES = {ddg:"https://duckduckgo.com/?q=", google:"https://www.google.com/search?q=", bing:"https://www.bing.com/search?q="};
+  const HOME = "https://duckduckgo.com/";
+  let bOpen = false, bStarted = false, bKey = "";
+  let found = [];                    // vídeos achados na página atual
+  const autoDone = new Set();        // páginas que já tocaram sozinhas
+  const bmsg = t => { $("bMsg").textContent = t || ""; };
+
+  function toUrl(q){
+    q = q.trim();
+    if(!q) return "";
+    if(/^https?:\/\//i.test(q)) return q;
+    if(!/\s/.test(q) && /^[\w-]+(\.[\w-]+)+(:\d+)?([\/?#].*)?$/.test(q)) return "https://" + q;
+    return (ENGINES[S.bEngine] || ENGINES.ddg) + encodeURIComponent(q);
+  }
+  function bBounds(){
+    const r = $("bView").getBoundingClientRect();
+    return {x:r.left, y:r.top, w:r.width, h:r.height};
+  }
+  function syncBounds(){
+    if(MB && bOpen && bStarted) MB.setBounds(bBounds()).catch(()=>{});
+  }
+
+  async function openBrowser(){
+    bOpen = true;
+    $("browser").hidden = false;
+    document.body.classList.add("lock");
+    $("bEngine").value = S.bEngine;
+    $("bAuto").checked = !!S.bAuto;
+    $("bNoApp").hidden = !!MB;
+    if(!MB){
+      const native = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
+      $("bNoApp").textContent = native
+        ? "O app está rodando, mas o plugin nativo MediaBrowser não foi encontrado. Confira se ele foi adicionado ao projeto Android e registrado na MainActivity, depois rode npx cap sync android e gere o app de novo."
+        : "O navegador interno só funciona no app Android. Aqui no site, abra o vídeo em outra aba, copie o link direto do arquivo e cole na aba Fila.";
+      bmsg(native ? "Plugin MediaBrowser ausente no app." : "Navegador interno indisponível fora do app Android.");
+      return;
+    }
+    bmsg("");
+    // espera o layout assentar antes de medir a área da página
+    await new Promise(r => requestAnimationFrame(()=> requestAnimationFrame(r)));
+    try {
+      if(!bStarted){
+        await MB.open(Object.assign({url:HOME}, bBounds()));
+        bStarted = true;
+      } else {
+        await MB.setBounds(bBounds());
+        await MB.show();
+      }
+    } catch(e){
+      bStarted = false;
+      bmsg("Não consegui abrir o navegador interno" + (e && e.message ? ": " + e.message : "."));
+    }
+  }
+  function closeBrowser(){
+    bOpen = false;
+    $("browser").hidden = true;
+    document.body.classList.remove("lock");
+    if(MB) MB.hide().catch(()=>{});
+  }
+
+  function goBrowser(){
+    if(!MB){ bmsg("Navegador interno indisponível: " + (($("bNoApp").hidden) ? "" : "veja o aviso acima.")); return; }
+    const u = toUrl($("bUrl").value);
+    if(!u){ bmsg("Digite um endereço ou uma pesquisa."); return; }
+    $("bUrl").blur();
+    bmsg("Carregando…");
+    MB.load({url:u}).then(()=> bmsg("")).catch(e => bmsg("Não consegui carregar a página" + (e && e.message ? ": " + e.message : ".")));
+  }
+
+  function renderFound(){
+    const box = $("bFound"), ul = $("bfList");
+    ul.innerHTML = "";
+    box.hidden = found.length === 0;
+    $("bfCount").textContent = found.length ? "(" + found.length + ")" : "";
+    found.forEach((f, i)=>{
+      const li = document.createElement("li");
+      li.dataset.i = i;
+      li.innerHTML = '<div><div class="lname"></div><div class="lsub"></div></div>' +
+        '<div class="bf-a"><button type="button" class="btn small solid" data-f="play">Reproduzir em VR</button>' +
+        '<button type="button" class="btn small" data-f="add">Adicionar à fila</button></div>';
+      li.querySelector(".lname").textContent = f.name;
+      let host = "";
+      try { host = new URL(f.url).hostname; } catch(e){}
+      li.querySelector(".lsub").textContent = f.kind + (host ? " · " + host : "") + (/^http:/i.test(f.url) ? " · sem https" : "");
+      ul.appendChild(li);
+    });
+  }
+
+  function foundToQueue(f){
+    const first = queue.length;
+    queue.push({name:f.name, src:f.url, file:false, temp:true});   // temp: links de página não ficam salvos
+    return first;
+  }
+  function playFound(f){
+    const first = foundToQueue(f);
+    saveQueue(); invalidateSpare(); applyLoop(); renderQueue(); updateNow();
+    closeBrowser();
+    goTo(first);
+    enterVR();
+  }
+
+  function onMedia(ev){
+    if(!ev || !ev.url || found.some(f => f.url === ev.url)) return;
+    const path = ev.url.split("?")[0];
+    const f = {url:ev.url, name:nameFromUrl(ev.url), kind:/\.m3u8$/i.test(path) ? "Transmissão HLS" : "Vídeo"};
+    found.push(f);
+    renderFound();
+    if(S.bAuto && bOpen && !autoDone.has(bKey)){
+      autoDone.add(bKey);
+      playFound(f);
+    }
+  }
+  function onNav(ev){
+    if(!ev) return;
+    const key = (ev.url || "").split("#")[0];
+    if($("bUrl") !== document.activeElement) $("bUrl").value = ev.url || "";
+    $("bBack").disabled = !ev.canBack;
+    if(key && key !== bKey){ bKey = key; found = []; renderFound(); }
+  }
+
+  $("bOpen").addEventListener("click", openBrowser);
+  $("bClose").addEventListener("click", closeBrowser);
+  $("bBack").addEventListener("click", ()=>{ if(MB) MB.back().catch(()=>{}); });
+  $("bGo").addEventListener("click", goBrowser);
+  $("bUrl").addEventListener("keydown", e => { if(e.key === "Enter") goBrowser(); });
+  $("bUrl").addEventListener("focus", e => e.target.select());
+  $("bEngine").addEventListener("change", ()=>{ S.bEngine = $("bEngine").value; save(); });
+  $("bAuto").addEventListener("change", ()=>{ S.bAuto = $("bAuto").checked; save(); });
+  $("bfList").addEventListener("click", e=>{
+    const b = e.target.closest("button[data-f]");
+    const li = e.target.closest("li[data-i]");
+    if(!b || !li) return;
+    const f = found[parseInt(li.dataset.i, 10)];
+    if(!f) return;
+    if(b.dataset.f === "play") playFound(f);
+    else {
+      const first = foundToQueue(f);
+      saveQueue(); invalidateSpare(); applyLoop(); renderQueue(); updateNow();
+      bmsg("Adicionado à fila: " + f.name);
+      if(cur < 0 || !hasSrc(v)) goTo(first);
+    }
+  });
+  if(window.ResizeObserver) new ResizeObserver(syncBounds).observe($("bView"));
+  window.addEventListener("resize", syncBounds);
+  if(MB){
+    MB.addListener("media", onMedia);
+    MB.addListener("nav", onNav);
+  }
+
+  /* ---------- Início ---------- */
+  loadSavedGifs();
+  gifIdx = Math.min(Math.max(0, S.gifIdx | 0), Math.max(0, gifs.length - 1));
+  syncGifUi();
+  renderGifs();
+  if(gifs.length) showGif(gifIdx);
+  scheduleGif();
+  applyLoop();
+  renderQueue();
+  updateNow();
+  sizeCanvases();
+  updatePlayUi();
+  document.querySelectorAll("input[type=range]").forEach(paintRange);
+  requestAnimationFrame(loop);
+  initLibrary();
+})();
+</script>
+</body>
+</html>
