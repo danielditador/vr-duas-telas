@@ -36,7 +36,7 @@ import java.util.regex.Pattern;
  * Navegador nativo que fica por cima da WebView do Capacitor, na área (x, y, w, h)
  * enviada pelo HTML, e avisa quando a página carrega um vídeo.
  *
- * Métodos: open, load, back, show, hide, setBounds
+ * Métodos: open, load, back, newTab, switchTab, closeTab, show, hide, setBounds
  * Eventos: "media" {url} e "nav" {url, canBack}
  */
 @CapacitorPlugin(name = "MediaBrowser")
@@ -45,9 +45,18 @@ public class MediaBrowserPlugin extends Plugin {
     private static final Pattern MEDIA = Pattern.compile(
             "\\.(mp4|m4v|webm|mov|m3u8)(\\?.*)?$", Pattern.CASE_INSENSITIVE);
 
-    private WebView web;
-    private final Set<String> seen = Collections.synchronizedSet(new HashSet<String>());
-    private String pageKey = "";
+    private static class Tab {
+        final int id;
+        final WebView w;
+        String key = "";
+        final Set<String> seen = Collections.synchronizedSet(new HashSet<String>());
+        Tab(int id, WebView w) { this.id = id; this.w = w; }
+    }
+
+    private WebView web;                       // WebView da aba ativa
+    private final java.util.LinkedHashMap<Integer, Tab> tabs = new java.util.LinkedHashMap<Integer, Tab>();
+    private int nextId = 1, activeId = -1;
+    private FrameLayout.LayoutParams lastLp = new FrameLayout.LayoutParams(1, 1);
 
     // Procura <video> e <source> na página e avisa o app (cobre sites que montam o player por script)
     private static final String HOOK =
@@ -64,9 +73,11 @@ public class MediaBrowserPlugin extends Plugin {
             "})();";
 
     private class Bridge {
+        private final Tab tab;
+        Bridge(Tab tab) { this.tab = tab; }
         @JavascriptInterface
         public void media(String url) {
-            report(url);
+            report(tab, url);
         }
     }
 
@@ -79,11 +90,13 @@ public class MediaBrowserPlugin extends Plugin {
             @Override
             public void run() {
                 try {
-                    if (web == null) createWebView();
+                    if (web == null) addTab();
                     applyBounds(call);
                     web.setVisibility(View.VISIBLE);
                     web.loadUrl(url);
-                    call.resolve();
+                    JSObject r = new JSObject();
+                    r.put("id", activeId);
+                    call.resolve(r);
                 } catch (Exception e) {
                     call.reject(e.getMessage() != null ? e.getMessage() : "Falha ao abrir o navegador", e);
                 }
@@ -116,8 +129,59 @@ public class MediaBrowserPlugin extends Plugin {
         getActivity().runOnUiThread(new Runnable() {
             @Override
             public void run() {
-                if (web != null && web.canGoBack()) web.goBack();
-                call.resolve();
+                boolean went = false;
+                if (web != null && web.canGoBack()) { web.goBack(); went = true; }
+                JSObject r = new JSObject();
+                r.put("went", went);
+                call.resolve(r);
+            }
+        });
+    }
+
+    @PluginMethod
+    public void newTab(final PluginCall call) {
+        final String url = call.getString("url", "https://www.google.com/");
+        getActivity().runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    addTab();
+                    web.setVisibility(View.VISIBLE);
+                    web.loadUrl(url);
+                    JSObject r = new JSObject();
+                    r.put("id", activeId);
+                    call.resolve(r);
+                } catch (Exception e) {
+                    call.reject(e.getMessage() != null ? e.getMessage() : "Falha ao abrir a aba", e);
+                }
+            }
+        });
+    }
+
+    @PluginMethod
+    public void switchTab(final PluginCall call) {
+        final int id = call.getInt("id", -1);
+        getActivity().runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                activate(id);
+                JSObject r = new JSObject();
+                r.put("active", activeId);
+                call.resolve(r);
+            }
+        });
+    }
+
+    @PluginMethod
+    public void closeTab(final PluginCall call) {
+        final int id = call.getInt("id", -1);
+        getActivity().runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                removeTab(id);
+                JSObject r = new JSObject();
+                r.put("active", activeId);
+                call.resolve(r);
             }
         });
     }
@@ -307,19 +371,58 @@ public class MediaBrowserPlugin extends Plugin {
 
     // ---------------------------------------------------------------- internos
 
+    private int addTab() {
+        int id = nextId++;
+        Tab t = new Tab(id, new WebView(getActivity()));
+        configure(t);
+        tabs.put(id, t);
+        if (web != null) web.setVisibility(View.GONE);
+        web = t.w;
+        activeId = id;
+        // Fica por cima da WebView do app, no mesmo quadro de conteúdo da Activity
+        ViewGroup root = getActivity().findViewById(android.R.id.content);
+        root.addView(t.w, new FrameLayout.LayoutParams(lastLp));
+        return id;
+    }
+
+    private void activate(int id) {
+        Tab t = tabs.get(id);
+        if (t == null) return;
+        if (web != null && web != t.w) web.setVisibility(View.GONE);
+        web = t.w;
+        activeId = id;
+        t.w.setVisibility(View.VISIBLE);
+        notifyNav(t, t.w.getUrl(), true);
+    }
+
+    private void removeTab(int id) {
+        Tab t = tabs.remove(id);
+        if (t == null) return;
+        ViewGroup p = (ViewGroup) t.w.getParent();
+        if (p != null) p.removeView(t.w);
+        t.w.destroy();
+        if (id == activeId) {
+            web = null;
+            activeId = -1;
+            int last = -1;
+            for (int k : tabs.keySet()) last = k;
+            if (last != -1) activate(last);
+        }
+    }
+
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
-    private void createWebView() {
-        web = new WebView(getActivity());
-        WebSettings s = web.getSettings();
+    private void configure(final Tab t) {
+        final WebView w = t.w;
+        WebSettings s = w.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
-        s.setSupportMultipleWindows(false);
+        s.setSupportMultipleWindows(true);
         s.setMediaPlaybackRequiresUserGesture(true);
-        web.addJavascriptInterface(new Bridge(), "VRBridge");
+        w.addJavascriptInterface(new Bridge(t), "VRBridge");
 
-        web.setWebViewClient(new WebViewClient() {
+        w.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 String scheme = request.getUrl().getScheme();
@@ -330,44 +433,69 @@ public class MediaBrowserPlugin extends Plugin {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 String u = request.getUrl().toString();
-                if (MEDIA.matcher(u).find()) report(u);
+                if (MEDIA.matcher(u).find()) report(t, u);
                 return null;
             }
 
             @Override
             public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
                 String key = url == null ? "" : url.split("#")[0];
-                if (!key.equals(pageKey)) {
-                    pageKey = key;
-                    seen.clear();
+                if (!key.equals(t.key)) {
+                    t.key = key;
+                    t.seen.clear();
                 }
-                notifyNav(url);
+                notifyNav(t, url, false);
             }
 
             @Override
             public void onPageFinished(WebView view, String url) {
-                notifyNav(url, true);
+                notifyNav(t, url, true);
                 view.evaluateJavascript(HOOK, null);
             }
 
             @Override
             public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
-                notifyNav(url);
+                notifyNav(t, url, false);
             }
         });
 
-        web.setWebChromeClient(new WebChromeClient() {
+        w.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onProgressChanged(WebView view, int newProgress) {
+                if (t.id != activeId) return;
                 JSObject o = new JSObject();
                 o.put("value", newProgress);
                 notifyListeners("progress", o);
             }
-        });
 
-        // Fica por cima da WebView do app, no mesmo quadro de conteúdo da Activity
-        ViewGroup root = getActivity().findViewById(android.R.id.content);
-        root.addView(web, new FrameLayout.LayoutParams(1, 1));
+            // Link com target=_blank / window.open vira uma aba nova
+            @Override
+            public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, android.os.Message resultMsg) {
+                if (!isUserGesture) return false;
+                int id = addTab();
+                WebView.WebViewTransport tr = (WebView.WebViewTransport) resultMsg.obj;
+                tr.setWebView(web);
+                resultMsg.sendToTarget();
+                JSObject o = new JSObject();
+                o.put("id", id);
+                notifyListeners("tabOpen", o);
+                return true;
+            }
+
+            @Override
+            public void onCloseWindow(WebView window) {
+                for (Tab x : new java.util.ArrayList<Tab>(tabs.values())) {
+                    if (x.w == window) {
+                        removeTab(x.id);
+                        JSObject o = new JSObject();
+                        o.put("id", x.id);
+                        o.put("active", activeId);
+                        notifyListeners("tabClosed", o);
+                        break;
+                    }
+                }
+            }
+        });
     }
 
     // O HTML manda pixels CSS; o Android trabalha em pixels físicos
@@ -382,7 +510,8 @@ public class MediaBrowserPlugin extends Plugin {
         lp.gravity = Gravity.TOP | Gravity.START;
         lp.leftMargin = x;
         lp.topMargin = y;
-        web.setLayoutParams(lp);
+        lastLp = lp;
+        for (Tab t : tabs.values()) t.w.setLayoutParams(new FrameLayout.LayoutParams(lp));
     }
 
     private static float num(PluginCall call, String key) {
@@ -390,24 +519,23 @@ public class MediaBrowserPlugin extends Plugin {
         return v == null ? 0f : v.floatValue();
     }
 
-    private void notifyNav(String url) {
-        notifyNav(url, false);
-    }
-
-    private void notifyNav(String url, boolean done) {
+    private void notifyNav(Tab t, String url, boolean done) {
         JSObject o = new JSObject();
+        o.put("tab", t.id);
         o.put("done", done);
-        o.put("title", done && web != null && web.getTitle() != null ? web.getTitle() : "");
+        o.put("title", done && t.w.getTitle() != null ? t.w.getTitle() : "");
         o.put("url", url == null ? "" : url);
-        o.put("canBack", web != null && web.canGoBack());
-        o.put("canForward", web != null && web.canGoForward());
+        o.put("canBack", t.w.canGoBack());
+        o.put("canForward", t.w.canGoForward());
         notifyListeners("nav", o);
     }
 
-    private void report(String url) {
+    private void report(Tab t, String url) {
+        if (t.id != activeId) return;
         if (url == null || !(url.startsWith("http://") || url.startsWith("https://"))) return;
-        if (!seen.add(url)) return;
+        if (!t.seen.add(url)) return;
         JSObject o = new JSObject();
+        o.put("tab", t.id);
         o.put("url", url);
         notifyListeners("media", o);
     }
@@ -418,15 +546,19 @@ public class MediaBrowserPlugin extends Plugin {
             try { session.setActive(false); session.release(); } catch (Exception ignored) { }
             session = null;
         }
-        if (web != null) {
-            final WebView w = web;
-            web = null;
+        final java.util.List<Tab> all = new java.util.ArrayList<Tab>(tabs.values());
+        tabs.clear();
+        web = null;
+        activeId = -1;
+        if (!all.isEmpty()) {
             getActivity().runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
-                    ViewGroup p = (ViewGroup) w.getParent();
-                    if (p != null) p.removeView(w);
-                    w.destroy();
+                    for (Tab t : all) {
+                        ViewGroup p = (ViewGroup) t.w.getParent();
+                        if (p != null) p.removeView(t.w);
+                        t.w.destroy();
+                    }
                 }
             });
         }

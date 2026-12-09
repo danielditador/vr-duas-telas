@@ -354,6 +354,10 @@
   .bhist .bf-list li{cursor:pointer;gap:2px}
   .bhist .lname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .bhist .lsub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tabbtn{position:relative}
+  .tabbtn b{position:absolute;inset:0;display:grid;place-items:center;font-size:.7rem;font-weight:700;pointer-events:none}
+  .bt .bf-list li{grid-template-columns:1fr auto;align-items:center;column-gap:8px}
+  .bt .bf-list li.cur{box-shadow:inset 3px 0 0 #38bdf8}
   .bh-empty{color:var(--text2);font-size:.9rem;padding:6px 2px}
   .bview{flex:1;min-height:0;position:relative;background:#fff}
   .bnoapp{position:absolute;inset:0;background:var(--page);color:var(--text2);padding:24px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.97rem}
@@ -652,6 +656,10 @@
     <div class="bh-top"><div class="bf-h">Histórico</div><button class="btn small" id="bHistClear" type="button">Limpar</button></div>
     <ul class="bf-list" id="bhList"></ul>
   </div>
+  <div class="bfound bhist bt" id="bTabs" hidden>
+    <div class="bh-top"><div class="bf-h">Abas</div><button class="btn small" id="bTabNew" type="button">+ Nova aba</button></div>
+    <ul class="bf-list" id="btList"></ul>
+  </div>
   <div class="bfound" id="bFound" hidden>
     <button class="bf-toggle" id="bfToggle" type="button" aria-expanded="true" aria-controls="bfList">
       <span class="bf-h">Vídeos encontrados <span id="bfCount"></span></span>
@@ -668,6 +676,7 @@
     <button class="icon-btn" id="bFwd" type="button" aria-label="Avançar página" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
     <button class="icon-btn" id="bHome" type="button" aria-label="Página inicial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/></svg></button>
     <button class="icon-btn" id="bHistBtn" type="button" aria-label="Histórico" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
+    <button class="icon-btn tabbtn" id="bTabsBtn" type="button" aria-label="Abas" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="3"/></svg><b id="bTabsCount">1</b></button>
     <button class="icon-btn" id="bMenuBtn" type="button" aria-label="Mais opções" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg></button>
   </div>
 </div>
@@ -1755,7 +1764,7 @@
   // uma entrada, então voltar sai do modo VR em vez de fechar o app.
   let vrPushed = false, ignorePop = 0;
   async function enterVR(){
-    if(!vrPushed){ try { history.pushState({vr:1}, ""); vrPushed = true; } catch(e){} }
+    if(!APP && !vrPushed){ try { history.pushState({vr:1}, ""); vrPushed = true; } catch(e){} }
     stage.classList.add("vr");
     document.body.classList.add("lock");
     // No app Android a rotação é pedida ao sistema pelo plugin nativo;
@@ -1768,7 +1777,7 @@
     showHud();
   }
   function exitVR(fromPop){
-    if(vrPushed && fromPop !== true){
+    if(!APP && vrPushed && fromPop !== true){
       vrPushed = false; ignorePop++;
       try { history.back(); } catch(e){ ignorePop--; }
     }
@@ -1813,6 +1822,7 @@
 
   /* ---------- Navegador interno (só no app Android) ---------- */
   const cap = window.Capacitor;
+  const APP = (cap && cap.isNativePlatform && cap.isNativePlatform() && cap.Plugins) ? cap.Plugins.App : null;
   const MB = (cap && cap.isNativePlatform && cap.isNativePlatform() && cap.Plugins) ? cap.Plugins.MediaBrowser : null;
   const SEARCH = "https://www.google.com/search?q=";
   const HOME = "https://www.google.com/";
@@ -1855,7 +1865,8 @@
     await new Promise(r => requestAnimationFrame(()=> requestAnimationFrame(r)));
     try {
       if(!bStarted){
-        await MB.open(Object.assign({url:HOME}, bBounds()));
+        const r = await MB.open(Object.assign({url:HOME}, bBounds()));
+        if(r && r.id !== undefined) adoptNewTab(r.id);
         bStarted = true;
       } else {
         await MB.setBounds(bBounds());
@@ -1874,7 +1885,86 @@
   }
 
   /* ---------- Barra de endereço estilo Chrome ---------- */
-  let bCur = "", bLoading = false;
+  let bCur = "", bLoading = false, bCanBack = false;
+  /* ---------- Abas ---------- */
+  let tabs = [], curTab = -1, maxTab = 0;
+  const tabById = id => tabs.find(t => t.id === id);
+  function saveCur(){ const t = tabById(curTab); if(t){ t.found = found; t.key = bKey; } }
+  function tabLabel(t){
+    if(t.title) return t.title;
+    try { const x = new URL(t.url); if(x.hostname) return x.hostname.replace(/^www\./, ""); } catch(e){}
+    return "Nova aba";
+  }
+  function renderTabs(){
+    $("bTabsCount").textContent = tabs.length > 99 ? "99" : String(tabs.length || 1);
+    if($("bTabs").hidden) return;
+    const ul = $("btList");
+    ul.innerHTML = "";
+    tabs.forEach(t => {
+      const li = document.createElement("li");
+      li.dataset.id = t.id;
+      if(t.id === curTab) li.className = "cur";
+      li.innerHTML = '<div><div class="lname"></div><div class="lsub"></div></div><button type="button" class="btn small" data-x="1" aria-label="Fechar aba">✕</button>';
+      li.querySelector(".lname").textContent = tabLabel(t);
+      let host = t.url || "";
+      try { host = new URL(t.url).hostname; } catch(e){}
+      li.querySelector(".lsub").textContent = host;
+      ul.appendChild(li);
+    });
+  }
+  function applyTabUi(t){
+    bCur = t.url || "";
+    setLock(bCur);
+    if($("bUrl") !== document.activeElement) $("bUrl").value = showUrl(bCur);
+    bCanBack = !!t.canBack;
+    $("bBack").disabled = !t.canBack;
+    $("bFwd").disabled = !t.canFwd;
+    found = t.found; bKey = t.key;
+    renderFound(); renderTabs();
+  }
+  function adoptNewTab(id){
+    if(tabById(id)) return;
+    saveCur();
+    maxTab = Math.max(maxTab, id);
+    const t = {id, title:"", url:"", canBack:false, canFwd:false, found:[], key:""};
+    tabs.push(t);
+    curTab = id;
+    applyTabUi(t);
+  }
+  function toggleTabs(show){
+    const on = show === undefined ? $("bTabs").hidden : show;
+    if(on){ $("bFound").hidden = true; $("bMenu").hidden = true; $("bHist").hidden = true;
+      $("bMenuBtn").setAttribute("aria-expanded", "false"); $("bHistBtn").setAttribute("aria-expanded", "false"); }
+    $("bTabs").hidden = !on;
+    $("bTabsBtn").setAttribute("aria-expanded", on ? "true" : "false");
+    if(on) renderTabs(); else renderFound();
+  }
+  async function newTabUi(url){
+    if(!MB || !bStarted) return;
+    try { const r = await MB.newTab({url: url || HOME}); adoptNewTab(r.id); toggleTabs(false); }
+    catch(e){ bmsg("Não consegui abrir a aba."); }
+  }
+  function switchToTab(id){
+    toggleTabs(false);
+    if(id === curTab || !MB) return;
+    const t = tabById(id);
+    if(!t) return;
+    saveCur();
+    curTab = id;
+    applyTabUi(t);
+    MB.switchTab({id}).catch(()=>{});
+  }
+  async function closeTabById(id){
+    if(!MB || !tabById(id)) return;
+    try {
+      if(tabs.length === 1){ const r = await MB.newTab({url: HOME}); adoptNewTab(r.id); }
+      const wasCur = id === curTab;
+      tabs.splice(tabs.findIndex(t => t.id === id), 1);
+      const r2 = await MB.closeTab({id});
+      const t = wasCur ? tabById(r2 && r2.active) : null;
+      if(t){ curTab = t.id; applyTabUi(t); } else renderTabs();
+    } catch(e){ bmsg("Não consegui fechar a aba."); }
+  }
   function showUrl(u){
     try { const x = new URL(u); if(x.hostname) return x.hostname.replace(/^www\./, ""); } catch(e){}
     return u || "";
@@ -1898,7 +1988,7 @@
   }
   function toggleMenu(show){
     const on = show === undefined ? $("bMenu").hidden : show;
-    if(on){ $("bHist").hidden = true; $("bHistBtn").setAttribute("aria-expanded", "false"); $("bFound").hidden = true; }
+    if(on){ $("bHist").hidden = true; $("bHistBtn").setAttribute("aria-expanded", "false"); $("bFound").hidden = true; $("bTabs").hidden = true; }
     $("bMenu").hidden = !on;
     $("bMenuBtn").setAttribute("aria-expanded", on ? "true" : "false");
     if(!on) renderFound();
@@ -1916,7 +2006,7 @@
   function renderFound(){
     const box = $("bFound"), ul = $("bfList");
     ul.innerHTML = "";
-    box.hidden = found.length === 0 || !$("bHist").hidden || !$("bMenu").hidden;
+    box.hidden = found.length === 0 || !$("bHist").hidden || !$("bMenu").hidden || !$("bTabs").hidden;
     $("bfCount").textContent = found.length ? "(" + found.length + ")" : "";
     found.forEach((f, i)=>{
       const li = document.createElement("li");
@@ -1959,7 +2049,7 @@
   }
 
   function onMedia(ev){
-    if(!ev || !ev.url || found.some(f => f.url === ev.url)) return;
+    if(!ev || !ev.url || (ev.tab !== undefined && ev.tab !== curTab) || found.some(f => f.url === ev.url)) return;
     const path = ev.url.split("?")[0];
     const f = {url:ev.url, name:nameFromUrl(ev.url), kind:/\.m3u8$/i.test(path) ? "Transmissão HLS" : "Vídeo"};
     found.push(f);
@@ -2014,7 +2104,7 @@
   }
   function toggleHist(show){
     const on = show === undefined ? $("bHist").hidden : show;
-    if(on){ $("bFound").hidden = true; $("bMenu").hidden = true; $("bMenuBtn").setAttribute("aria-expanded", "false"); renderHist(); }
+    if(on){ $("bFound").hidden = true; $("bMenu").hidden = true; $("bTabs").hidden = true; $("bMenuBtn").setAttribute("aria-expanded", "false"); renderHist(); }
     else renderFound();
     $("bHist").hidden = !on;
     $("bHistBtn").setAttribute("aria-expanded", on ? "true" : "false");
@@ -2022,14 +2112,23 @@
 
   function onNav(ev){
     if(!ev) return;
+    let t = tabById(ev.tab);
+    if(!t && ev.tab > maxTab){ adoptNewTab(ev.tab); t = tabById(ev.tab); }
+    if(!t) return;
+    if(ev.url) t.url = ev.url;
+    if(ev.title) t.title = ev.title;
+    t.canBack = !!ev.canBack; t.canFwd = !!ev.canForward;
     if(ev.done) addHist(ev.url, ev.title);
+    if(t.id !== curTab){ renderTabs(); return; }
     const key = (ev.url || "").split("#")[0];
     bCur = ev.url || "";
     setLock(bCur);
     if($("bUrl") !== document.activeElement) $("bUrl").value = showUrl(bCur);
-    $("bBack").disabled = !ev.canBack;
-    $("bFwd").disabled = !ev.canForward;
-    if(key && key !== bKey){ bKey = key; found = []; renderFound(); }
+    bCanBack = t.canBack;
+    $("bBack").disabled = !t.canBack;
+    $("bFwd").disabled = !t.canFwd;
+    if(key && key !== bKey){ bKey = key; found = []; t.found = found; renderFound(); }
+    renderTabs();
   }
 
   function setFoundMin(min){
@@ -2047,6 +2146,14 @@
     if(!h) return;
     toggleHist(false);
     if(MB){ bmsg("Carregando…"); MB.load({url:h.url}).then(()=> bmsg("")).catch(()=> bmsg("Não consegui carregar a página.")); }
+  });
+  $("bTabsBtn").addEventListener("click", ()=> toggleTabs());
+  $("bTabNew").addEventListener("click", ()=> newTabUi());
+  $("btList").addEventListener("click", e=>{
+    const li = e.target.closest("li[data-id]");
+    if(!li) return;
+    const id = parseInt(li.dataset.id, 10);
+    if(e.target.closest("button[data-x]")) closeTabById(id); else switchToTab(id);
   });
   $("bOpen").addEventListener("click", openBrowser);
   $("bClose").addEventListener("click", closeBrowser);
@@ -2079,9 +2186,47 @@
   if(MB){
     MB.addListener("media", onMedia);
     MB.addListener("nav", onNav);
+    MB.addListener("tabOpen", ev => { if(ev) adoptNewTab(ev.id); });
+    MB.addListener("tabClosed", ev => {
+      if(!ev) return;
+      const i = tabs.findIndex(t => t.id === ev.id);
+      if(i >= 0) tabs.splice(i, 1);
+      const t = tabById(ev.active);
+      if(t){ curTab = t.id; applyTabUi(t); } else renderTabs();
+    });
     MB.addListener("mediaKey", ev => { if(ev) mediaKey(ev.action, ev.position); });
     MB.addListener("progress", ev => { if(ev) setProgress(ev.value); });
   }
+
+  /* ---------- Botão voltar do Android, em camadas ---------- */
+  // 1) modo VR: fecha as configurações; senão sai do VR (fica na tela do app)
+  // 2) navegador: fecha menu, depois histórico, volta a página e, por fim, fecha o navegador
+  // 3) tela inicial do app: sai do app
+  function handleBack(){
+    if(stage.classList.contains("vr")){
+      if(stage.classList.contains("set-on")) stage.classList.remove("set-on");
+      else exitVR();
+      return;
+    }
+    if(bOpen){
+      if(document.activeElement === $("bUrl")){ $("bUrl").blur(); return; }
+      if(!$("bTabs").hidden){ toggleTabs(false); return; }
+      if(!$("bMenu").hidden){ toggleMenu(false); return; }
+      if(!$("bHist").hidden){ toggleHist(false); return; }
+      // volta a página; sem histórico, fecha a aba (se houver outras); por fim fecha o navegador
+      if(MB && bStarted){
+        MB.back().then(r => {
+          if(r && r.went) return;
+          if(tabs.length > 1) closeTabById(curTab); else closeBrowser();
+        }).catch(()=> closeBrowser());
+        return;
+      }
+      closeBrowser();
+      return;
+    }
+    if(APP && APP.exitApp) APP.exitApp();
+  }
+  if(APP && APP.addListener) APP.addListener("backButton", handleBack);
 
   /* ---------- Início ---------- */
   loadSavedGifs();
