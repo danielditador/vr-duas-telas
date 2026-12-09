@@ -49,6 +49,7 @@ public class MediaBrowserPlugin extends Plugin {
         final int id;
         final WebView w;
         String key = "";
+        volatile boolean live = true;   // false entre o início da navegação e a página nova aparecer
         final Set<String> seen = Collections.synchronizedSet(new HashSet<String>());
         Tab(int id, WebView w) { this.id = id; this.w = w; }
     }
@@ -202,6 +203,8 @@ public class MediaBrowserPlugin extends Plugin {
         getActivity().runOnUiThread(new Runnable() {
             @Override
             public void run() {
+                Tab cur = tabs.get(activeId);
+                if (cur != null) cur.seen.clear();   // recarregar: os vídeos podem ser avisados de novo
                 if (web != null) web.reload();
                 call.resolve();
             }
@@ -439,16 +442,21 @@ public class MediaBrowserPlugin extends Plugin {
 
             @Override
             public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
-                String key = url == null ? "" : url.split("#")[0];
-                if (!key.equals(t.key)) {
-                    t.key = key;
-                    t.seen.clear();
-                }
-                notifyNav(t, url, false);
+                // página nova: esquece os vídeos da anterior e ignora pedidos atrasados dela
+                t.live = false;
+                t.key = url == null ? "" : url.split("#")[0];
+                t.seen.clear();
+                notifyNav(t, url, false, true);
+            }
+
+            @Override
+            public void onPageCommitVisible(WebView view, String url) {
+                t.live = true;
             }
 
             @Override
             public void onPageFinished(WebView view, String url) {
+                t.live = true;
                 notifyNav(t, url, true);
                 view.evaluateJavascript(HOOK, null);
             }
@@ -520,8 +528,13 @@ public class MediaBrowserPlugin extends Plugin {
     }
 
     private void notifyNav(Tab t, String url, boolean done) {
+        notifyNav(t, url, done, false);
+    }
+
+    private void notifyNav(Tab t, String url, boolean done, boolean start) {
         JSObject o = new JSObject();
         o.put("tab", t.id);
+        o.put("start", start);
         o.put("done", done);
         o.put("title", done && t.w.getTitle() != null ? t.w.getTitle() : "");
         o.put("url", url == null ? "" : url);
@@ -531,7 +544,7 @@ public class MediaBrowserPlugin extends Plugin {
     }
 
     private void report(Tab t, String url) {
-        if (t.id != activeId) return;
+        if (t.id != activeId || !t.live) return;
         if (url == null || !(url.startsWith("http://") || url.startsWith("https://"))) return;
         if (!t.seen.add(url)) return;
         JSObject o = new JSObject();

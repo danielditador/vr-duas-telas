@@ -1828,6 +1828,7 @@
   const HOME = "https://www.google.com/";
   let bOpen = false, bStarted = false, bKey = "";
   let found = [];                    // vídeos achados na página atual
+  let gone = new Set();              // vídeos que a pessoa tirou da lista (voltam só ao recarregar a página)
   const autoDone = new Set();        // páginas que já tocaram sozinhas
   const bmsg = t => { $("bMsg").textContent = t || ""; };
 
@@ -1889,7 +1890,7 @@
   /* ---------- Abas ---------- */
   let tabs = [], curTab = -1, maxTab = 0;
   const tabById = id => tabs.find(t => t.id === id);
-  function saveCur(){ const t = tabById(curTab); if(t){ t.found = found; t.key = bKey; } }
+  function saveCur(){ const t = tabById(curTab); if(t){ t.found = found; t.gone = gone; t.key = bKey; } }
   function tabLabel(t){
     if(t.title) return t.title;
     try { const x = new URL(t.url); if(x.hostname) return x.hostname.replace(/^www\./, ""); } catch(e){}
@@ -1919,14 +1920,14 @@
     bCanBack = !!t.canBack;
     $("bBack").disabled = !t.canBack;
     $("bFwd").disabled = !t.canFwd;
-    found = t.found; bKey = t.key;
+    found = t.found; gone = t.gone; bKey = t.key;
     renderFound(); renderTabs();
   }
   function adoptNewTab(id){
     if(tabById(id)) return;
     saveCur();
     maxTab = Math.max(maxTab, id);
-    const t = {id, title:"", url:"", canBack:false, canFwd:false, found:[], key:""};
+    const t = {id, title:"", url:"", canBack:false, canFwd:false, found:[], gone:new Set(), key:""};
     tabs.push(t);
     curTab = id;
     applyTabUi(t);
@@ -2014,7 +2015,8 @@
       li.innerHTML = '<div><div class="lname"></div><div class="lsub"></div></div>' +
         '<div class="bf-a"><button type="button" class="btn small solid" data-f="play">Reproduzir em VR</button>' +
         '<button type="button" class="btn small" data-f="add">Adicionar à fila</button>' +
-        (f.kind === "Vídeo" ? '<button type="button" class="btn small" data-f="dl">Baixar</button>' : '') + '</div>';
+        (f.kind === "Vídeo" ? '<button type="button" class="btn small" data-f="dl">Baixar</button>' : '') +
+        '<button type="button" class="btn small" data-f="rm">Tirar da lista</button></div>';
       li.querySelector(".lname").textContent = f.name;
       let host = "";
       try { host = new URL(f.url).hostname; } catch(e){}
@@ -2049,7 +2051,7 @@
   }
 
   function onMedia(ev){
-    if(!ev || !ev.url || (ev.tab !== undefined && ev.tab !== curTab) || found.some(f => f.url === ev.url)) return;
+    if(!ev || !ev.url || (ev.tab !== undefined && ev.tab !== curTab) || gone.has(ev.url) || found.some(f => f.url === ev.url)) return;
     const path = ev.url.split("?")[0];
     const f = {url:ev.url, name:nameFromUrl(ev.url), kind:/\.m3u8$/i.test(path) ? "Transmissão HLS" : "Vídeo"};
     found.push(f);
@@ -2127,7 +2129,8 @@
     bCanBack = t.canBack;
     $("bBack").disabled = !t.canBack;
     $("bFwd").disabled = !t.canFwd;
-    if(key && key !== bKey){ bKey = key; found = []; t.found = found; renderFound(); }
+    // a lista vale só enquanto a pessoa está na página: página nova (ou recarregada) começa vazia
+    if(ev.start || (key && key !== bKey)){ if(key) bKey = key; found = []; gone = new Set(); t.found = found; t.gone = gone; renderFound(); }
     renderTabs();
   }
 
@@ -2163,7 +2166,11 @@
   $("bUrl").addEventListener("blur", e => { e.target.value = showUrl(bCur); });
   $("bFwd").addEventListener("click", ()=>{ if(MB) MB.forward().catch(()=>{}); });
   $("bHome").addEventListener("click", ()=>{ if(MB){ toggleHist(false); toggleMenu(false); MB.load({url:HOME}).catch(()=>{}); } });
-  $("bReload").addEventListener("click", ()=>{ if(!MB) return; (bLoading ? MB.stop() : MB.reload()).catch(()=>{}); });
+  $("bReload").addEventListener("click", ()=>{
+    if(!MB) return;
+    if(!bLoading) gone.clear();            // refresh: os vídeos tirados da lista podem reaparecer
+    (bLoading ? MB.stop() : MB.reload()).catch(()=>{});
+  });
   $("bMenuBtn").addEventListener("click", ()=> toggleMenu());
   $("bAuto").addEventListener("change", ()=>{ S.bAuto = $("bAuto").checked; save(); });
   $("bfList").addEventListener("click", e=>{
@@ -2174,6 +2181,7 @@
     if(!f) return;
     if(b.dataset.f === "play") playFound(f);
     else if(b.dataset.f === "dl") downloadFound(f);
+    else if(b.dataset.f === "rm"){ gone.add(f.url); found.splice(parseInt(li.dataset.i, 10), 1); renderFound(); }
     else {
       const first = foundToQueue(f);
       saveQueue(); invalidateSpare(); applyLoop(); renderQueue(); updateNow();
