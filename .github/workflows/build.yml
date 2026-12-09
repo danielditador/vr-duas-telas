@@ -34,6 +34,14 @@ jobs:
           EOF
           npx cap add android
 
+      - name: Gerar ícones do app
+        continue-on-error: true
+        run: |
+          mkdir -p assets
+          cp icon-only.png icon-foreground.png icon-background.png assets/
+          npm install --save-dev @capacitor/assets
+          npx capacitor-assets generate --android
+
       - name: Instalar o plugin MediaBrowser
         run: |
           DIR=android/app/src/main/java/com/vrduastelas/app
