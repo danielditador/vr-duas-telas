@@ -24,7 +24,7 @@ jobs:
           mkdir -p www
           cp index.html www/index.html
           npm init -y
-          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/app@7
           cat > capacitor.config.json <<'EOF'
           {
             "appId": "com.vrduastelas.app",
@@ -38,7 +38,7 @@ jobs:
         continue-on-error: true
         run: |
           mkdir -p assets
-          cp icon-only.png icon-foreground.png icon-background.png assets/
+          cp icon-only.png assets/
           npm install --save-dev @capacitor/assets
           npx capacitor-assets generate --android
 
