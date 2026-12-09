@@ -1,6 +1,15 @@
 package com.vrduastelas.app;
 
 import android.annotation.SuppressLint;
+import android.app.DownloadManager;
+import android.content.Context;
+import android.media.MediaMetadata;
+import android.media.session.MediaSession;
+import android.media.session.PlaybackState;
+import android.net.Uri;
+import android.os.Environment;
+import android.webkit.CookieManager;
+import android.webkit.WebChromeClient;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -65,7 +74,7 @@ public class MediaBrowserPlugin extends Plugin {
 
     @PluginMethod
     public void open(final PluginCall call) {
-        final String url = call.getString("url", "https://duckduckgo.com/");
+        final String url = call.getString("url", "https://www.google.com/");
         getActivity().runOnUiThread(new Runnable() {
             @Override
             public void run() {
@@ -114,6 +123,39 @@ public class MediaBrowserPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void forward(final PluginCall call) {
+        getActivity().runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (web != null && web.canGoForward()) web.goForward();
+                call.resolve();
+            }
+        });
+    }
+
+    @PluginMethod
+    public void reload(final PluginCall call) {
+        getActivity().runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (web != null) web.reload();
+                call.resolve();
+            }
+        });
+    }
+
+    @PluginMethod
+    public void stop(final PluginCall call) {
+        getActivity().runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (web != null) web.stopLoading();
+                call.resolve();
+            }
+        });
+    }
+
+    @PluginMethod
     public void show(final PluginCall call) {
         getActivity().runOnUiThread(new Runnable() {
             @Override
@@ -133,6 +175,120 @@ public class MediaBrowserPlugin extends Plugin {
             @Override
             public void run() {
                 if (web != null) web.setVisibility(View.GONE);
+                call.resolve();
+            }
+        });
+    }
+
+    // Baixa o vídeo para Download/VR Duas Telas usando o gerenciador do Android (com notificação).
+    // Envia os cookies e o endereço da página, que muitos sites exigem.
+    @PluginMethod
+    public void download(final PluginCall call) {
+        final String url = call.getString("url");
+        final String name = call.getString("name", "video.mp4");
+        if (url == null || !(url.startsWith("http://") || url.startsWith("https://"))) {
+            call.reject("Endereço inválido");
+            return;
+        }
+        getActivity().runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    DownloadManager.Request req = new DownloadManager.Request(Uri.parse(url));
+                    String cookie = CookieManager.getInstance().getCookie(url);
+                    if (cookie != null) req.addRequestHeader("Cookie", cookie);
+                    if (web != null) {
+                        req.addRequestHeader("User-Agent", web.getSettings().getUserAgentString());
+                        String ref = web.getUrl();
+                        if (ref != null) req.addRequestHeader("Referer", ref);
+                    }
+                    req.setTitle(name);
+                    req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                    req.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "VR Duas Telas/" + name);
+                    DownloadManager dm = (DownloadManager) getContext().getSystemService(Context.DOWNLOAD_SERVICE);
+                    dm.enqueue(req);
+                    call.resolve();
+                } catch (Exception e) {
+                    call.reject(e.getMessage() != null ? e.getMessage() : "Falha ao iniciar o download", e);
+                }
+            }
+        });
+    }
+
+    // ---------------------------------------------------------------- botões do fone
+
+    private MediaSession session;
+
+    private void mediaKey(String action, long position) {
+        JSObject o = new JSObject();
+        o.put("action", action);
+        o.put("position", position);
+        notifyListeners("mediaKey", o);
+    }
+
+    // Sessão de mídia: é ela que recebe play/pause/próximo do fone, do Bluetooth e da tela de bloqueio
+    @SuppressWarnings("deprecation")
+    private void ensureSession() {
+        if (session != null) return;
+        session = new MediaSession(getContext(), "VRDuasTelas");
+        session.setFlags(MediaSession.FLAG_HANDLES_MEDIA_BUTTONS | MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS);
+        session.setCallback(new MediaSession.Callback() {
+            @Override public void onPlay() { mediaKey("play", 0); }
+            @Override public void onPause() { mediaKey("pause", 0); }
+            @Override public void onStop() { mediaKey("pause", 0); }
+            @Override public void onSkipToNext() { mediaKey("next", 0); }
+            @Override public void onSkipToPrevious() { mediaKey("previous", 0); }
+            @Override public void onFastForward() { mediaKey("forward", 0); }
+            @Override public void onRewind() { mediaKey("rewind", 0); }
+            @Override public void onSeekTo(long pos) { mediaKey("seek", pos); }
+        });
+        session.setActive(true);
+    }
+
+    @PluginMethod
+    public void setMediaState(final PluginCall call) {
+        final boolean playing = Boolean.TRUE.equals(call.getBoolean("playing", false));
+        final String title = call.getString("title", "VR Duas Telas");
+        final Double pos = call.getDouble("position", 0.0);
+        final Double dur = call.getDouble("duration", 0.0);
+        getActivity().runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    ensureSession();
+                    session.setMetadata(new MediaMetadata.Builder()
+                            .putString(MediaMetadata.METADATA_KEY_TITLE, title)
+                            .putString(MediaMetadata.METADATA_KEY_ARTIST, "VR Duas Telas")
+                            .putLong(MediaMetadata.METADATA_KEY_DURATION, dur == null ? 0L : dur.longValue())
+                            .build());
+                    long actions = PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE
+                            | PlaybackState.ACTION_PLAY_PAUSE | PlaybackState.ACTION_STOP
+                            | PlaybackState.ACTION_SKIP_TO_NEXT | PlaybackState.ACTION_SKIP_TO_PREVIOUS
+                            | PlaybackState.ACTION_FAST_FORWARD | PlaybackState.ACTION_REWIND
+                            | PlaybackState.ACTION_SEEK_TO;
+                    session.setPlaybackState(new PlaybackState.Builder()
+                            .setActions(actions)
+                            .setState(playing ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED,
+                                    pos == null ? 0L : pos.longValue(), playing ? 1f : 0f)
+                            .build());
+                    call.resolve();
+                } catch (Exception e) {
+                    call.reject(e.getMessage() != null ? e.getMessage() : "Falha na sessão de mídia", e);
+                }
+            }
+        });
+    }
+
+    // mode: "landscape" trava em paisagem (acompanha o sensor, nos dois lados); "auto" libera
+    @PluginMethod
+    public void setOrientation(final PluginCall call) {
+        final String mode = call.getString("mode", "auto");
+        getActivity().runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                getActivity().setRequestedOrientation("landscape".equals(mode)
+                        ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                        : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
                 call.resolve();
             }
         });
@@ -190,13 +346,22 @@ public class MediaBrowserPlugin extends Plugin {
 
             @Override
             public void onPageFinished(WebView view, String url) {
-                notifyNav(url);
+                notifyNav(url, true);
                 view.evaluateJavascript(HOOK, null);
             }
 
             @Override
             public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
                 notifyNav(url);
+            }
+        });
+
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onProgressChanged(WebView view, int newProgress) {
+                JSObject o = new JSObject();
+                o.put("value", newProgress);
+                notifyListeners("progress", o);
             }
         });
 
@@ -226,9 +391,16 @@ public class MediaBrowserPlugin extends Plugin {
     }
 
     private void notifyNav(String url) {
+        notifyNav(url, false);
+    }
+
+    private void notifyNav(String url, boolean done) {
         JSObject o = new JSObject();
+        o.put("done", done);
+        o.put("title", done && web != null && web.getTitle() != null ? web.getTitle() : "");
         o.put("url", url == null ? "" : url);
         o.put("canBack", web != null && web.canGoBack());
+        o.put("canForward", web != null && web.canGoForward());
         notifyListeners("nav", o);
     }
 
@@ -242,6 +414,10 @@ public class MediaBrowserPlugin extends Plugin {
 
     @Override
     protected void handleOnDestroy() {
+        if (session != null) {
+            try { session.setActive(false); session.release(); } catch (Exception ignored) { }
+            session = null;
+        }
         if (web != null) {
             final WebView w = web;
             web = null;

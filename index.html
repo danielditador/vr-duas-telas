@@ -4,125 +4,97 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%20%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%231D4ED8%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%234F46E5%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%237C3AED%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22url%28%23g%29%22/%3E%3Cg%20transform%3D%22translate%28256%20256%29%20scale%281.0%29%20translate%28-256%20-256%29%22%3E%0A%3Cg%3E%0A%20%20%3Crect%20x%3D%2276%22%20y%3D%22168%22%20width%3D%22360%22%20height%3D%22176%22%20rx%3D%2272%22%20fill%3D%22%23F4F7FF%22/%3E%0A%20%20%3Crect%20x%3D%2292%22%20y%3D%22184%22%20width%3D%22328%22%20height%3D%22144%22%20rx%3D%2258%22%20fill%3D%22none%22%20stroke%3D%22%23C7D2FE%22%20stroke-width%3D%223%22/%3E%0A%20%20%3Ccircle%20cx%3D%22170%22%20cy%3D%22256%22%20r%3D%2256%22%20fill%3D%22%230B1230%22/%3E%0A%20%20%3Ccircle%20cx%3D%22342%22%20cy%3D%22256%22%20r%3D%2256%22%20fill%3D%22%230B1230%22/%3E%0A%20%20%3Cpath%20d%3D%22M154%20232%20L154%20280%20L196%20256%20Z%22%20fill%3D%22%2338BDF8%22%20stroke%3D%22%2338BDF8%22%20stroke-width%3D%228%22%20stroke-linejoin%3D%22round%22/%3E%0A%20%20%3Cpath%20d%3D%22M326%20232%20L326%20280%20L368%20256%20Z%22%20fill%3D%22%2338BDF8%22%20stroke%3D%22%2338BDF8%22%20stroke-width%3D%228%22%20stroke-linejoin%3D%22round%22/%3E%0A%20%20%3Crect%20x%3D%22253%22%20y%3D%22196%22%20width%3D%226%22%20height%3D%22120%22%20rx%3D%223%22%20fill%3D%22%23A5B4FC%22/%3E%0A%20%20%3Cpath%20d%3D%22M130%20212%20A56%2056%200%200%201%20180%20200%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.35%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3Cpath%20d%3D%22M302%20212%20A56%2056%200%200%201%20352%20200%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.35%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22/%3E%0A%3C/g%3E%3C/g%3E%3C/svg%3E">
 <meta name="theme-color" content="#06070D" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#EBEEF6" media="(prefers-color-scheme: light)">
 <title>VR Duas Telas</title>
 <style>
   :root{
     color-scheme:dark light;
-    --tint:#0A84FF; --green:#30D158; --red:#FF453A;
-    --text:#F5F5F7; --text2:rgba(235,235,245,.66); --text3:rgba(235,235,245,.36);
-    --glass:linear-gradient(150deg,rgba(255,255,255,.19),rgba(255,255,255,.06));
-    --glass2:rgba(255,255,255,.13);
-    --fill:rgba(120,120,128,.28);
-    --stroke:rgba(255,255,255,.22); --hair:rgba(255,255,255,.12);
-    --spec:rgba(255,255,255,.2);
-    --shadow:0 14px 36px rgba(0,0,0,.4);
-    --edge:inset 0 1px 0 rgba(255,255,255,.42), inset 0 -1px 0 rgba(255,255,255,.06);
-    --sel:rgba(255,255,255,.2);
-    --page:#06070D;
-    --orb1:rgba(10,132,255,.55); --orb2:rgba(191,90,242,.42); --orb3:rgba(48,209,88,.26); --orb4:rgba(255,159,10,.24);
+    --page:#080913; --s1:#10132B; --s2:#181C3B; --s3:#232852; --seg-on:#2B3168;
+    --line:rgba(140,152,255,.13);
+    --text:#EEF0FF; --text2:#A3A9D3; --text3:#6A709C;
+    --tint:#8393FF;
+    --grad:linear-gradient(135deg,#3F6BFF 0%,#6D4DFF 58%,#8B5CF6 100%);
+    --glow:0 10px 28px -8px rgba(92,104,255,.65);
+    --green:#34D399; --red:#FB7185;
+    --stage-glow:0 0 0 1px rgba(140,152,255,.18), 0 22px 56px -14px rgba(84,102,255,.45);
+    --aura1:rgba(88,108,255,.24); --aura2:rgba(150,92,255,.13);
+    /* nomes antigos, usados pelo navegador interno */
+    --glass:var(--s1); --glass2:var(--s2); --stroke:var(--line); --hair:var(--line);
+    --fill:var(--s2); --sel:rgba(131,147,255,.18); --shadow:none; --edge:none; --spec:transparent;
   }
   @media (prefers-color-scheme:light){
     :root{
-      --text:#0A0A0F; --text2:rgba(60,60,67,.72); --text3:rgba(60,60,67,.4);
-      --glass:linear-gradient(150deg,rgba(255,255,255,.84),rgba(255,255,255,.52));
-      --glass2:rgba(255,255,255,.62);
-      --fill:rgba(120,120,128,.15);
-      --stroke:rgba(255,255,255,.95); --hair:rgba(60,60,67,.16);
-      --spec:rgba(255,255,255,.55);
-      --shadow:0 12px 30px rgba(40,50,90,.16);
-      --edge:inset 0 1px 0 rgba(255,255,255,1), inset 0 -1px 0 rgba(255,255,255,.5);
-      --sel:rgba(255,255,255,.98);
-      --page:#EBEEF6;
-      --orb1:rgba(10,132,255,.34); --orb2:rgba(191,90,242,.24); --orb3:rgba(48,209,88,.2); --orb4:rgba(255,159,10,.2);
+      --page:#F1F2FA; --s1:#FFFFFF; --s2:#ECEEF9; --s3:#E1E4F4; --seg-on:#FFFFFF;
+      --line:rgba(36,46,120,.10);
+      --text:#12143A; --text2:#565C89; --text3:#9096BC;
+      --tint:#4B58F5; --red:#E11D48; --green:#059669;
+      --glow:0 10px 24px -8px rgba(80,90,240,.5);
+      --stage-glow:0 0 0 1px rgba(36,46,120,.10), 0 22px 50px -16px rgba(70,84,230,.42);
+      --aura1:rgba(88,108,255,.14); --aura2:rgba(150,92,255,.08);
+      --sel:rgba(75,88,245,.12);
     }
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0}
   body{
     background:var(--page);color:var(--text);
-    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-    font-size:16px;line-height:1.4;-webkit-font-smoothing:antialiased;touch-action:manipulation;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased;touch-action:manipulation;
   }
-  /* Fundo colorido que o vidro "refrata" */
+  /* Luz difusa atrás do palco, como se saísse das lentes */
   body::before{
     content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
     background:
-      radial-gradient(62vmax 62vmax at 12% -8%, var(--orb1), transparent 62%),
-      radial-gradient(56vmax 56vmax at 100% 8%, var(--orb2), transparent 62%),
-      radial-gradient(52vmax 52vmax at 78% 108%, var(--orb3), transparent 62%),
-      radial-gradient(48vmax 48vmax at -6% 96%, var(--orb4), transparent 62%);
+      radial-gradient(80vmax 46vmax at 50% -8%, var(--aura1), transparent 70%),
+      radial-gradient(46vmax 34vmax at 92% 14%, var(--aura2), transparent 70%);
   }
   body.lock{overflow:hidden}
   button{font:inherit;cursor:pointer;color:inherit}
   svg{display:block;width:20px;height:20px;flex:none}
   [hidden]{display:none !important}
-  .app{max-width:1240px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 16px calc(128px + env(safe-area-inset-bottom))}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .app{max-width:1240px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}
 
-  /* ---------- Material "vidro líquido" ---------- */
-  .card,.deck,.tabs,.help,.bbar,.bopts,.bfound{
-    background:var(--glass);
-    -webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);
-    border:1px solid var(--stroke);
-    box-shadow:var(--edge), var(--shadow);
-  }
-  .card,.deck,.tabs,.help{position:relative}
-  .card::before,.deck::before,.tabs::before{
-    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-    background:linear-gradient(180deg,var(--spec),transparent 34%);opacity:.55;
-  }
-  .card > *,.deck > *{position:relative}
-  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-    .card,.deck,.tabs,.help,.bbar,.bopts,.bfound{background:rgba(40,44,60,.92)}
-  }
-
-  /* ---------- Topo (título grande, como no iOS) ---------- */
-  .top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:8px 2px 18px}
-  .brand{min-width:0}
-  h1{margin:0;font-size:2.1rem;font-weight:800;letter-spacing:-.035em;line-height:1.05}
-  .brand p{margin:4px 0 0;color:var(--text2);font-size:.95rem}
-  .hbtns{display:flex;gap:10px;align-items:center;flex:none}
-  @media (max-width:560px){ .brand p{display:none} h1{font-size:1.85rem} }
+  /* ---------- Topo ---------- */
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 14px}
+  .brand{min-width:0;display:flex;align-items:center;gap:10px}
+  .brand .logo{width:36px;height:36px;flex:none;border-radius:10px}
+  h1{margin:0;font-size:1.2rem;font-weight:750;letter-spacing:-.02em;line-height:1.1}
+  .brand p{margin:2px 0 0;color:var(--text2);font-size:.82rem}
+  .hbtns{display:flex;gap:8px;align-items:center;flex:none}
+  @media (max-width:560px){ .brand p{display:none} }
 
   /* ---------- Botões ---------- */
   .btn{
     display:inline-flex;align-items:center;justify-content:center;gap:8px;position:relative;
-    min-height:46px;padding:0 20px;border-radius:999px;font-weight:600;font-size:.97rem;
-    color:var(--text);background:var(--glass2);border:1px solid var(--stroke);
-    -webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);
-    box-shadow:var(--edge);transition:transform .12s, filter .15s, background .15s;
+    min-height:40px;padding:0 16px;border-radius:12px;font-weight:600;font-size:.9rem;
+    color:var(--text);background:var(--s2);border:1px solid transparent;
+    transition:transform .12s, background .15s, filter .15s;
   }
-  .btn:active{transform:scale(.96)}
-  .btn.solid{
-    color:#fff;border-color:rgba(255,255,255,.35);
-    background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 55%),var(--tint);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.55), 0 8px 22px rgba(10,132,255,.42);
-  }
-  .btn.ghost{background:transparent;border-color:transparent;box-shadow:none;color:var(--tint);-webkit-backdrop-filter:none;backdrop-filter:none}
-  .btn.small{min-height:38px;padding:0 15px;font-size:.88rem}
-  .btn.danger{background:var(--red);color:#fff;border-color:transparent;box-shadow:none}
+  .btn svg{width:18px;height:18px}
+  .btn:active{transform:scale(.97)}
+  .btn.solid{color:#fff;background:var(--grad);box-shadow:var(--glow)}
+  .btn.ghost{background:transparent;color:var(--tint);padding:0 10px}
+  .btn.small{min-height:32px;padding:0 12px;font-size:.8rem;border-radius:10px}
+  .btn.danger{background:var(--red);color:#fff}
   .btn input{position:absolute;opacity:0;width:1px;height:1px}
   :is(button,input,select,textarea):focus-visible,.btn:focus-within{outline:3px solid color-mix(in srgb,var(--tint) 70%,transparent);outline-offset:2px}
 
   .icon-btn{
-    width:46px;height:46px;border-radius:50%;display:grid;place-items:center;padding:0;position:relative;
-    color:var(--text);background:var(--glass2);border:1px solid var(--stroke);
-    -webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);
-    box-shadow:var(--edge);transition:transform .12s;
+    width:40px;height:40px;border-radius:50%;display:grid;place-items:center;padding:0;position:relative;
+    color:var(--text);background:var(--s2);border:1px solid transparent;transition:transform .12s,background .15s;
   }
+  .icon-btn svg{width:19px;height:19px}
   .icon-btn:active{transform:scale(.93)}
   .icon-btn:disabled{opacity:.35}
-  .icon-btn.play{
-    width:62px;height:62px;color:#fff;border-color:rgba(255,255,255,.35);
-    background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 55%),var(--tint);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.55), 0 10px 26px rgba(10,132,255,.45);
-  }
-  .icon-btn.play svg{width:28px;height:28px}
+  .icon-btn.play{width:58px;height:58px;color:#fff;background:var(--grad);box-shadow:var(--glow)}
+  .icon-btn.play svg{width:24px;height:24px}
 
-  .layout{display:grid;gap:18px}
+  .layout{display:grid;gap:14px}
   @media (min-width:1000px){
-    .layout{grid-template-columns:minmax(0,1.45fr) minmax(380px,1fr);align-items:start}
+    .layout{grid-template-columns:minmax(0,1.45fr) minmax(380px,1fr);align-items:start;gap:22px}
     .player{position:sticky;top:18px}
   }
 
@@ -179,119 +151,133 @@
     .hud button{min-height:34px;min-width:34px}
   }
 
-  /* ---------- Player (cartão de vidro sob o palco) ---------- */
-  .deck{border-radius:28px;padding:16px 18px 14px;margin-top:14px}
-  .now{font-weight:700;font-size:1.05rem;letter-spacing:-.01em;margin-bottom:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .ctl{display:grid;grid-template-areas:"seek seek" "btns vol";grid-template-columns:1fr auto;gap:12px 14px;align-items:center}
+  /* ---------- Palco e player ---------- */
+  .stage{border-radius:22px;box-shadow:var(--stage-glow)}
+  .deck{padding:14px 2px 4px;margin-top:6px}
+  .nowrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .now{min-width:0;font-weight:650;font-size:1rem;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .vrbtn{flex:none;min-height:42px;padding:0 18px 0 14px;border-radius:999px;font-size:.92rem}
+  .vrbtn svg{width:22px;height:22px}
+  .ctl{display:grid;grid-template-areas:"seek seek" "btns vol";grid-template-columns:1fr auto;gap:10px 14px;align-items:center}
   .seekrow{grid-area:seek;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
-  .t{font-variant-numeric:tabular-nums;font-size:.8rem;color:var(--text2);min-width:2.6em}
+  .t{font-variant-numeric:tabular-nums;font-size:.78rem;color:var(--text2);min-width:2.6em}
   .t:last-child{text-align:right}
-  .tbtns{grid-area:btns;display:flex;gap:10px;align-items:center}
+  .tbtns{grid-area:btns;display:flex;gap:12px;align-items:center}
+  .tbtns .icon-btn:not(.play){width:44px;height:44px}
   .vol{grid-area:vol;display:flex;align-items:center;gap:8px;color:var(--text2)}
-  .vol input{width:110px}
-  .status{margin:10px 2px 0;font-size:.85rem;color:var(--text2);min-height:1.2em}
+  .vol svg{width:19px;height:19px}
+  .vol input{width:96px}
+  .status{margin:8px 2px 0;font-size:.82rem;color:var(--text2);min-height:1.2em}
   .status.ok{color:var(--green)} .status.bad{color:var(--red)}
 
-  /* ---------- Barra de abas flutuante ---------- */
+  /* ---------- Barra de abas ---------- */
   .tabs{
-    position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));
-    width:min(92vw,540px);z-index:50;border-radius:999px;padding:6px;
-    display:grid;grid-template-columns:repeat(4,1fr);gap:2px;
+    position:fixed;left:0;right:0;bottom:0;z-index:50;display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+    padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-right));
+    background:color-mix(in srgb,var(--page) 90%,transparent);
+    -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--line);
   }
+  @media (min-width:700px){ .tabs{left:50%;right:auto;transform:translateX(-50%);width:min(520px,100%);border-radius:22px 22px 0 0;border:1px solid var(--line);border-bottom:0} }
   .tabbtn{
-    position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-    min-height:56px;padding:6px 4px 5px;border:0;border-radius:999px;background:transparent;
-    color:var(--text2);font-size:.68rem;font-weight:600;letter-spacing:.01em;transition:background .2s,color .2s;
+    position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    min-height:54px;padding:4px 2px;border:0;background:transparent;color:var(--text3);
+    font-size:.7rem;font-weight:600;transition:color .2s;
   }
-  .tabbtn svg{width:25px;height:25px}
-  .tabbtn[aria-selected="true"]{
-    color:var(--tint);background:var(--sel);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.5), 0 2px 10px rgba(0,0,0,.12);
-  }
+  .tabbtn svg{width:22px;height:22px;box-sizing:content-box;padding:4px 18px;border-radius:999px;transition:background .2s}
+  .tabbtn[aria-selected="true"]{color:var(--text)}
+  .tabbtn[aria-selected="true"] svg{background:var(--sel);color:var(--tint)}
   .badge{
-    position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:99px;
-    background:var(--red);color:#fff;font-size:.64rem;font-weight:700;display:grid;place-items:center;
+    position:absolute;top:2px;left:calc(50% + 10px);min-width:17px;height:17px;padding:0 5px;border-radius:99px;
+    background:var(--red);color:#fff;font-size:.62rem;font-weight:700;display:grid;place-items:center;
   }
   .badge:empty{display:none}
   .tab{display:none}
   .tab.on{display:block}
 
-  /* ---------- Cartões e formulários ---------- */
-  .card{border-radius:26px;padding:16px 18px;margin-bottom:14px}
+  /* ---------- Grupos e formulários ---------- */
+  .card{background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
   .card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-  .card-h h2{margin:0;font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text2)}
+  .card-h h2{margin:0;font-size:.98rem;font-weight:700;letter-spacing:-.01em}
   .inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-  .hint{margin:0 0 4px;color:var(--text2);font-size:.92rem}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .actions .btn.solid{flex:1 1 auto}
+  .hint{margin:0 0 4px;color:var(--text2);font-size:.88rem}
 
   textarea,select,input.txt{
-    width:100%;font:inherit;font-size:.97rem;color:var(--text);
-    background:var(--fill);border:1px solid transparent;border-radius:16px;padding:12px 14px;min-height:48px;
+    width:100%;font:inherit;font-size:.95rem;color:var(--text);
+    background:var(--s2);border:1px solid transparent;border-radius:12px;padding:12px 14px;min-height:44px;
   }
+  textarea:focus,select:focus,input.txt:focus{outline:none;border-color:var(--tint)}
   textarea{resize:vertical}
   textarea::placeholder,input.txt::placeholder{color:var(--text3)}
-  input.txt{padding:0 16px}
+  input.txt{padding:0 14px}
   select{
-    appearance:none;-webkit-appearance:none;padding-right:40px;font-weight:500;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238E8E93' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5-5 5 5M7 14l5 5 5-5'/%3E%3C/svg%3E");
-    background-repeat:no-repeat;background-position:right 12px center;background-size:18px;
+    appearance:none;-webkit-appearance:none;padding-right:38px;font-weight:500;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A90B8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 12px center;background-size:16px;
   }
-  .inline select{width:auto;min-height:38px;padding-top:6px;padding-bottom:6px;font-size:.88rem;border-radius:999px}
-  select option{background:#2C2C2E;color:#fff}
-  .field{display:flex;flex-direction:column;gap:6px}
-  .lbl{font-size:.75rem;color:var(--text2);font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+  .inline select{width:auto;min-height:34px;font-size:.82rem;padding:4px 30px 4px 12px;background-position:right 9px center;border-radius:10px}
+  select option{background:#1d2142;color:#fff}
+  .field{display:flex;flex-direction:column;gap:7px}
+  .lbl{font-size:.8rem;color:var(--text2);font-weight:600}
   .grid2{display:grid;gap:14px;grid-template-columns:1fr}
   @media (min-width:640px){.grid2{grid-template-columns:1fr 1fr}}
 
-  /* Interruptor estilo iOS */
-  .switch{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:12px;min-height:48px;cursor:pointer;font-weight:500;position:relative}
+  /* Segmentado */
+  .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;background:var(--s2);border-radius:14px}
+  .seg button{min-height:38px;padding:0 6px;border:0;border-radius:10px;background:transparent;color:var(--text2);font-size:.84rem;font-weight:600;transition:background .15s,color .15s}
+  .seg button[aria-checked="true"]{background:var(--seg-on);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.22)}
+
+  /* Interruptor */
+  .switch{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:12px;min-height:44px;cursor:pointer;font-weight:500;font-size:.95rem;position:relative}
   .switch input{position:absolute;opacity:0;width:1px;height:1px}
-  .switch .sw{width:52px;height:32px;border-radius:99px;background:var(--fill);position:relative;transition:background .22s;flex:none;box-shadow:inset 0 0 0 1px var(--hair)}
+  .switch .sw{width:44px;height:26px;border-radius:99px;background:var(--s3);position:relative;transition:background .2s;flex:none}
   .switch .sw::after{
-    content:"";position:absolute;top:2px;left:2px;width:28px;height:28px;border-radius:50%;background:#fff;
-    box-shadow:0 2px 6px rgba(0,0,0,.3);transition:transform .22s cubic-bezier(.3,1.4,.5,1);
+    content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;
+    box-shadow:0 1px 4px rgba(0,0,0,.35);transition:transform .2s cubic-bezier(.3,1.3,.5,1);
   }
-  .switch input:checked + .sw{background:var(--green)}
-  .switch input:checked + .sw::after{transform:translateX(20px)}
+  .switch input:checked + .sw{background:var(--grad)}
+  .switch input:checked + .sw::after{transform:translateX(18px)}
   .switch input:focus-visible + .sw{outline:3px solid color-mix(in srgb,var(--tint) 70%,transparent);outline-offset:2px}
 
   /* Sliders */
   input[type=range]{
     --fill:var(--tint);--p:0%;
-    -webkit-appearance:none;appearance:none;width:100%;height:32px;margin:0;background:transparent;cursor:pointer;
+    -webkit-appearance:none;appearance:none;width:100%;height:28px;margin:0;background:transparent;cursor:pointer;
   }
   input[type=range]::-webkit-slider-runnable-track{
-    height:5px;border-radius:99px;
-    background:linear-gradient(to right,var(--fill) var(--p),rgba(120,120,128,.4) var(--p));
+    height:4px;border-radius:99px;
+    background:linear-gradient(to right,var(--fill) var(--p),var(--s3) var(--p));
   }
   input[type=range]::-webkit-slider-thumb{
-    -webkit-appearance:none;width:26px;height:26px;border-radius:50%;margin-top:-10.5px;
-    background:#fff;border:0;box-shadow:0 2px 8px rgba(0,0,0,.35), 0 0 0 .5px rgba(0,0,0,.12);
+    -webkit-appearance:none;width:20px;height:20px;border-radius:50%;margin-top:-8px;
+    background:#fff;border:0;box-shadow:0 1px 5px rgba(0,0,0,.4);
   }
-  input[type=range]::-moz-range-track{height:5px;border-radius:99px;background:rgba(120,120,128,.4)}
-  input[type=range]::-moz-range-progress{height:5px;border-radius:99px;background:var(--fill)}
-  input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 8px rgba(0,0,0,.35)}
-  .sliders{display:grid;gap:14px;grid-template-columns:1fr}
+  input[type=range]::-moz-range-track{height:4px;border-radius:99px;background:var(--s3)}
+  input[type=range]::-moz-range-progress{height:4px;border-radius:99px;background:var(--fill)}
+  input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 5px rgba(0,0,0,.4)}
+  .sliders{display:grid;gap:8px;grid-template-columns:1fr}
   @media (min-width:640px) and (max-width:999px){.sliders{grid-template-columns:1fr 1fr;column-gap:28px}}
-  .sl label{display:flex;justify-content:space-between;align-items:baseline;font-weight:500;font-size:.95rem;margin-bottom:0}
+  .sl label{display:flex;justify-content:space-between;align-items:baseline;font-weight:500;font-size:.9rem}
   .sl output{font-variant-numeric:tabular-nums;color:var(--text2);font-weight:600}
 
-  /* ---------- Listas agrupadas ---------- */
+  /* ---------- Listas ---------- */
   .queue{list-style:none;margin:0;padding:0;max-height:400px;overflow:auto}
   .queue li{
-    display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;
-    padding:6px 6px;border-bottom:1px solid var(--hair);
+    display:grid;grid-template-columns:28px 1fr auto;gap:6px;align-items:center;
+    padding:2px 6px 2px 4px;border-radius:12px;position:relative;
   }
-  .queue li:last-child{border-bottom:0}
-  .queue li.cur{background:color-mix(in srgb,var(--tint) 18%,transparent);border-radius:16px;border-bottom-color:transparent}
-  .queue li.empty{display:block;border:1px dashed var(--hair);border-radius:16px;color:var(--text2);padding:20px;text-align:center;font-size:.93rem}
-  .qn{color:var(--text2);font-variant-numeric:tabular-nums;font-size:.85rem;text-align:center}
-  .qt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.97rem;cursor:pointer;padding:9px 0}
+  .queue li + li{margin-top:2px}
+  .queue li.cur{background:var(--sel)}
+  .queue li.cur::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--grad)}
+  .queue li.empty{display:block;background:transparent;border:1px dashed var(--line);color:var(--text2);padding:20px;text-align:center;font-size:.9rem}
+  .qn{color:var(--text3);font-variant-numeric:tabular-nums;font-size:.82rem;text-align:center}
+  .qt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.93rem;cursor:pointer;padding:9px 0}
   .queue li.cur .qt{font-weight:700}
-  .qb{display:flex;gap:2px}
-  .qb button{width:38px;height:38px;border-radius:50%;border:0;background:transparent;color:var(--text2);display:grid;place-items:center;padding:0}
-  .qb button:active{background:var(--fill)}
-  .qb svg{width:18px;height:18px}
+  .qb{display:flex;gap:0}
+  .qb button{width:34px;height:34px;border-radius:50%;border:0;background:transparent;color:var(--text3);display:grid;place-items:center;padding:0}
+  .qb button:active{background:var(--s3)}
+  .qb svg{width:16px;height:16px}
   .eq{display:inline-flex;gap:2px;align-items:flex-end;height:14px}
   .eq i{width:3px;background:var(--tint);border-radius:2px;height:5px}
   .queue.playing .eq i{animation:eq .9s ease-in-out infinite}
@@ -299,32 +285,32 @@
   .queue.playing .eq i:nth-child(3){animation-delay:.4s}
   @keyframes eq{0%,100%{height:4px}50%{height:14px}}
 
-  .gifs{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
-  .gifs li{position:relative;border-radius:18px;overflow:hidden;background:var(--fill);border:2px solid transparent;cursor:pointer}
+  .gifs{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+  .gifs li{position:relative;border-radius:14px;overflow:hidden;background:var(--s2);border:2px solid transparent;cursor:pointer}
   .gifs li.cur{border-color:var(--tint)}
-  .gifs li.empty{grid-column:1/-1;cursor:default;background:transparent;border:1px dashed var(--hair);color:var(--text2);padding:20px;text-align:center;font-size:.93rem}
+  .gifs li.empty{grid-column:1/-1;cursor:default;background:transparent;border:1px dashed var(--line);color:var(--text2);padding:20px;text-align:center;font-size:.9rem}
   .gth{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#000}
-  .gifs .qt{display:block;padding:7px 9px;font-size:.76rem;color:var(--text2)}
+  .gifs .qt{display:block;padding:6px 8px;font-size:.74rem;color:var(--text2)}
   .gifs li.cur .qt{color:var(--text)}
   .gx{
-    position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;border:0;color:#fff;display:grid;place-items:center;padding:0;
-    background:rgba(28,30,40,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    position:absolute;top:5px;right:5px;width:26px;height:26px;border-radius:50%;border:0;color:#fff;display:grid;place-items:center;padding:0;
+    background:rgba(10,12,30,.62);
   }
-  .gx svg{width:16px;height:16px}
+  .gx svg{width:14px;height:14px}
 
-  .meter{height:8px;border-radius:99px;background:var(--fill);overflow:hidden}
-  .meter i{display:block;height:100%;width:0;background:var(--tint);border-radius:99px;transition:width .3s}
-  .lib{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-  .lib li{display:grid;grid-template-columns:104px 1fr;gap:8px 12px;align-items:center;padding:10px;border-radius:20px;background:var(--fill)}
-  .lib li.empty{display:block;background:transparent;border:1px dashed var(--hair);color:var(--text2);padding:20px;text-align:center;font-size:.93rem}
-  .lth{width:104px;aspect-ratio:16/9;border-radius:12px;background:#000;object-fit:cover;display:block}
-  .lname{font-size:.95rem;font-weight:600;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
-  .lsub{font-size:.78rem;color:var(--text2);margin-top:2px}
+  .meter{height:6px;border-radius:99px;background:var(--s3);overflow:hidden}
+  .meter i{display:block;height:100%;width:0;background:var(--grad);border-radius:99px;transition:width .3s}
+  .lib{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .lib li{display:grid;grid-template-columns:92px 1fr;gap:8px 12px;align-items:center;padding:8px;border-radius:14px;background:var(--s2)}
+  .lib li.empty{display:block;background:transparent;border:1px dashed var(--line);color:var(--text2);padding:20px;text-align:center;font-size:.9rem}
+  .lth{width:92px;aspect-ratio:16/9;border-radius:10px;background:#000;object-fit:cover;display:block}
+  .lname{font-size:.92rem;font-weight:600;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+  .lsub{font-size:.76rem;color:var(--text2);margin-top:2px}
   .lact{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
 
-  .help{margin-top:6px;border-radius:26px;padding:4px 18px}
-  .help summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:600;color:var(--text2)}
-  .help ul{margin:0 0 14px;padding-left:18px;color:var(--text2);font-size:.9rem}
+  .help{margin-top:4px;border-radius:16px;padding:2px 16px;background:var(--s1);border:1px solid var(--line)}
+  .help summary{cursor:pointer;min-height:46px;display:flex;align-items:center;font-weight:600;font-size:.9rem;color:var(--text2)}
+  .help ul{margin:0 0 14px;padding-left:18px;color:var(--text2);font-size:.88rem}
   .help li{margin:6px 0}
 
   /* ---------- Navegador interno ---------- */
@@ -353,15 +339,88 @@
   .bopts .switch input:checked + .sw::after{transform:translateX(18px)}
   .bfound{padding:10px 12px;max-height:34vh;overflow:auto;border-radius:0;border-width:0 0 1px 0}
   .bf-h{font-size:.74rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tint);margin-bottom:8px}
+  .bf-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin:0 0 8px;padding:0;min-height:36px;border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-align:left}
+  .bf-toggle .bf-h{margin:0}
+  .bf-toggle svg{width:22px;height:22px;flex:none;color:var(--tint);transition:transform .2s}
+  .bfound.min{padding-top:2px;padding-bottom:2px;max-height:none;overflow:visible}
+  .bfound.min .bf-toggle{margin:0}
+  .bfound.min .bf-toggle svg{transform:rotate(-90deg)}
+  .bfound.min .bf-list{display:none}
   .bf-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
   .bf-list li{display:grid;gap:8px;padding:12px;border-radius:18px;background:var(--fill)}
   .bf-a{display:flex;gap:8px;flex-wrap:wrap}
+  .bh-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .bh-top .bf-h{margin:0}
+  .bhist .bf-list li{cursor:pointer;gap:2px}
+  .bhist .lname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bhist .lsub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bh-empty{color:var(--text2);font-size:.9rem;padding:6px 2px}
   .bview{flex:1;min-height:0;position:relative;background:#fff}
   .bnoapp{position:absolute;inset:0;background:var(--page);color:var(--text2);padding:24px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.97rem}
   .bmsg{padding:6px 14px;margin:0;min-height:0}
   .bmsg:empty{display:none}
 
   video.vid{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0}
+
+
+  /* Ajustes do navegador interno */
+  .bbar,.bopts,.bfound{background:var(--page);border:0;border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .bopts{padding:6px 12px;gap:10px;border-bottom:1px solid var(--line)}
+  .bopts .switch{min-height:32px;font-size:.86rem;gap:8px}
+  .bopts .switch .sw{width:38px;height:22px}
+  .bopts .switch .sw::after{width:16px;height:16px}
+  .bopts .switch input:checked + .sw::after{transform:translateX(16px)}
+  .bfound{padding:8px 12px;border-bottom:1px solid var(--line)}
+  .bf-h{font-size:.86rem;font-weight:700;color:var(--tint);margin-bottom:6px;text-transform:none;letter-spacing:0}
+  .bf-list li{padding:10px;border-radius:14px;background:var(--s2)}
+  .bf-a .btn.small{min-height:30px;padding:0 11px;font-size:.78rem}
+
+  /* ---------- Navegador estilo Chrome ---------- */
+  .bbar{padding:8px 10px;gap:8px;background:var(--page);border-width:0}
+  .bpill{flex:1;min-width:0;display:flex;align-items:center;gap:6px;height:40px;margin:0;padding:0 4px 0 12px;border-radius:999px;background:var(--fill);border:1px solid transparent}
+  .bpill:focus-within{border-color:var(--tint);background:var(--glass2)}
+  .block{display:grid;place-items:center;color:var(--text2);flex:none}
+  .block svg{width:15px;height:15px}
+  .block.bad{color:var(--red)}
+  .bin{flex:1;min-width:0;height:100%;border:0;background:transparent;color:var(--text);font:inherit;font-size:.92rem;padding:0;outline:none;text-overflow:ellipsis}
+  .bin:focus-visible{outline:none}
+  .bin::placeholder{color:var(--text3)}
+  .bpill-btn{width:32px;height:32px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;padding:0;color:var(--text2);flex:none}
+  .bpill-btn:active{background:var(--fill)}
+  .bpill-btn svg{width:17px;height:17px}
+  .bprog{height:2px;background:transparent;flex:none;overflow:hidden}
+  .bprog i{display:block;height:100%;width:0;background:var(--tint);transition:width .2s,opacity .3s}
+  .bmenu{display:grid;gap:4px;padding:8px 14px;border-width:0 0 1px 0;border-radius:0}
+  .bm-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.88rem;min-height:36px}
+  .bnav{display:flex;justify-content:space-around;align-items:center;flex:none;padding:4px 8px calc(4px + env(safe-area-inset-bottom));background:var(--page);border-top:1px solid var(--hair)}
+  .bnav .icon-btn{width:52px;height:42px;border-radius:14px;background:transparent;border:0;color:var(--text)}
+  .bnav .icon-btn:active{background:var(--fill)}
+  .bnav .icon-btn svg{width:21px;height:21px}
+  .bnav .icon-btn:disabled{opacity:.3}
+
+
+  /* ---------- Player do modo VR: só o essencial + engrenagem ---------- */
+  .hud{bottom:7%;max-width:400px}
+  .hud .bar{margin-bottom:12px}
+  .hud .btns{gap:10px;flex-wrap:nowrap;align-items:center;justify-content:center}
+  .hud button{width:42px;height:42px;min-width:0;min-height:0;padding:0;border-radius:50%;font-size:0;flex:none}
+  .hud button svg{width:21px;height:21px}
+  .hud .pp{width:56px;height:56px;background:rgba(255,255,255,.92);color:#0b0b12;border-color:transparent}
+  .hud .pp svg{width:26px;height:26px}
+  @media (max-height:420px){
+    .hud button{width:38px;height:38px;min-width:0;min-height:0}
+    .hud .pp{width:46px;height:46px}
+    .hud button svg{width:19px;height:19px}
+  }
+  .vrset{max-height:64%;padding:10px 14px}
+  .vrset .vh{margin-bottom:8px}
+  .vrset .vh b{font-size:.95rem}
+  .vrset .vh-r{display:flex;gap:8px;align-items:center}
+  .vrset .vh .xbtn{width:30px;height:30px;min-height:0;padding:0;display:grid;place-items:center}
+  .vrset .vh .xbtn svg{width:15px;height:15px}
+  .vr-acts{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+  .vr-acts button{min-height:32px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;font-size:.78rem;font-weight:600}
+  .vr-acts button.danger{border-color:rgba(255,69,58,.75);color:#ff8f86}
 
   @media (prefers-reduced-motion:reduce){
     *{transition:none !important;animation:none !important}
@@ -372,16 +431,16 @@
 <div class="app">
   <header class="top">
     <div class="brand">
-      <h1>VR Duas Telas</h1>
-      <p>Fila de vídeos em tela dupla</p>
+      <svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1D4ED8"/><stop offset=".55" stop-color="#4F46E5"/><stop offset="1" stop-color="#7C3AED"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#lg)"/><rect x="76" y="168" width="360" height="176" rx="72" fill="#F4F7FF"/><circle cx="170" cy="256" r="56" fill="#0B1230"/><circle cx="342" cy="256" r="56" fill="#0B1230"/><path d="M154 232L154 280L196 256Z" fill="#38BDF8" stroke="#38BDF8" stroke-width="8" stroke-linejoin="round"/><path d="M326 232L326 280L368 256Z" fill="#38BDF8" stroke="#38BDF8" stroke-width="8" stroke-linejoin="round"/><rect x="253" y="196" width="6" height="120" rx="3" fill="#A5B4FC"/></svg>
+      <div>
+        <h1>VR Duas Telas</h1>
+        <p>Fila de vídeos em tela dupla</p>
+      </div>
     </div>
     <div class="hbtns">
-      <button class="icon-btn" id="bOpen" type="button" aria-label="Navegador">
+      <button class="btn" id="bOpen" type="button" aria-label="Abrir navegador">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg>
-      </button>
-      <button class="btn solid" id="enter" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5A2.5 2.5 0 0 1 5.5 7h13A2.5 2.5 0 0 1 21 9.5v5a2.5 2.5 0 0 1-2.5 2.5h-3.2a2 2 0 0 1-1.7-1l-.6-1a1.2 1.2 0 0 0-2 0l-.6 1a2 2 0 0 1-1.7 1H5.5A2.5 2.5 0 0 1 3 14.5z"/></svg>
-        Modo VR
+        Navegador
       </button>
     </div>
   </header>
@@ -394,7 +453,13 @@
       </div>
 
       <div class="deck">
-        <div class="now" id="now">Nenhum vídeo na fila</div>
+        <div class="nowrow">
+          <div class="now" id="now">Nenhum vídeo na fila</div>
+          <button class="btn solid vrbtn" id="enter" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5A2.5 2.5 0 0 1 5.5 7h13A2.5 2.5 0 0 1 21 9.5v5a2.5 2.5 0 0 1-2.5 2.5h-3.2a2 2 0 0 1-1.7-1l-.6-1a1.2 1.2 0 0 0-2 0l-.6 1a2 2 0 0 1-1.7 1H5.5A2.5 2.5 0 0 1 3 14.5z"/></svg>
+            Modo VR
+          </button>
+        </div>
         <div class="ctl">
           <div class="seekrow">
             <span class="t" id="tcur">0:00</span>
@@ -479,8 +544,13 @@
           <div class="card-h"><h2>Formato do vídeo</h2></div>
           <div class="grid2">
             <div class="field">
-              <label class="lbl" for="mode">Como o vídeo é dividido</label>
-              <select id="mode">
+              <span class="lbl" id="modeLbl">Como o vídeo é dividido</span>
+              <div class="seg" id="modeSeg" role="radiogroup" aria-labelledby="modeLbl">
+                <button type="button" role="radio" data-m="2d">Comum (2D)</button>
+                <button type="button" role="radio" data-m="sbs">Lado a lado</button>
+                <button type="button" role="radio" data-m="tb">Cima e baixo</button>
+              </div>
+              <select id="mode" class="sr" tabindex="-1" aria-hidden="true">
                 <option value="2d">Comum (2D): repetir nas duas telas</option>
                 <option value="sbs">3D lado a lado (SBS)</option>
                 <option value="tb">3D cima e baixo (TB)</option>
@@ -562,26 +632,44 @@
 <div class="browser" id="browser" hidden role="dialog" aria-label="Navegador">
   <div class="bbar">
     <button class="icon-btn" id="bClose" type="button" aria-label="Fechar navegador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <button class="icon-btn" id="bBack" type="button" aria-label="Voltar página" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <input class="txt" id="bUrl" type="text" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="Pesquise ou digite um endereço" aria-label="Endereço ou pesquisa">
-    <button class="icon-btn play" id="bGo" type="button" aria-label="Ir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    <form class="bpill" id="bForm" autocomplete="off">
+      <span class="block" id="bLock" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" id="bLockOk"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" id="bLockBad" hidden><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>
+      </span>
+      <input class="bin" id="bUrl" type="text" inputmode="url" enterkeyhint="go" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="Pesquise ou digite um endereço" aria-label="Endereço ou pesquisa">
+      <button class="bpill-btn" id="bReload" type="button" aria-label="Recarregar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" id="bIcReload"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" id="bIcStop" hidden><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </form>
   </div>
-  <div class="bopts">
-    <select id="bEngine" aria-label="Buscador">
-      <option value="ddg">DuckDuckGo</option>
-      <option value="google">Google</option>
-      <option value="bing">Bing</option>
-    </select>
+  <div class="bprog" id="bProg" aria-hidden="true"><i></i></div>
+  <div class="bopts bmenu" id="bMenu" hidden>
     <label class="switch"><input type="checkbox" id="bAuto"><span class="sw"></span>Tocar sozinho ao achar vídeo</label>
   </div>
+  <div class="bfound bhist" id="bHist" hidden>
+    <div class="bh-top"><div class="bf-h">Histórico</div><button class="btn small" id="bHistClear" type="button">Limpar</button></div>
+    <ul class="bf-list" id="bhList"></ul>
+  </div>
   <div class="bfound" id="bFound" hidden>
-    <div class="bf-h">Vídeos encontrados <span id="bfCount"></span></div>
+    <button class="bf-toggle" id="bfToggle" type="button" aria-expanded="true" aria-controls="bfList">
+      <span class="bf-h">Vídeos encontrados <span id="bfCount"></span></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
     <ul class="bf-list" id="bfList"></ul>
   </div>
   <div class="bview" id="bView">
     <div class="bnoapp" id="bNoApp" hidden>O navegador interno só funciona no app Android. Aqui no site, abra o vídeo em outra aba, copie o link direto do arquivo e cole na aba Fila.</div>
   </div>
   <p class="status bmsg" id="bMsg" aria-live="polite"></p>
+  <div class="bnav" id="bNav">
+    <button class="icon-btn" id="bBack" type="button" aria-label="Voltar página" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="icon-btn" id="bFwd" type="button" aria-label="Avançar página" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button class="icon-btn" id="bHome" type="button" aria-label="Página inicial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/></svg></button>
+    <button class="icon-btn" id="bHistBtn" type="button" aria-label="Histórico" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
+    <button class="icon-btn" id="bMenuBtn" type="button" aria-label="Mais opções" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg></button>
+  </div>
 </div>
 
 <video id="v" class="vid" playsinline preload="auto"></video>
@@ -609,7 +697,10 @@
     next:  FILL + '<rect x="16.9" y="5" width="2.6" height="14" rx="1.1"/><path d="M4.5 5.9v12.2a1 1 0 0 0 1.58.81l8.5-6.1a1 1 0 0 0 0-1.62l-8.5-6.1A1 1 0 0 0 4.5 5.9z"/></svg>',
     up:    STR + '<path d="M6 15l6-6 6 6"/></svg>',
     down:  STR + '<path d="M6 9l6 6 6-6"/></svg>',
-    x:     STR + '<path d="M6 6l12 12M18 6L6 18"/></svg>'
+    x:     STR + '<path d="M6 6l12 12M18 6L6 18"/></svg>',
+    back10: STR + '<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v4.8h4.8"/><text x="12" y="15.3" text-anchor="middle" font-size="7.6" font-weight="700" fill="currentColor" stroke="none" font-family="system-ui,sans-serif">10</text></svg>',
+    fwd10:  STR + '<path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 4v4.8h-4.8"/><text x="12" y="15.3" text-anchor="middle" font-size="7.6" font-weight="700" fill="currentColor" stroke="none" font-family="system-ui,sans-serif">10</text></svg>',
+    gear:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>'
   };
 
   /* ---------- Ajustes ---------- */
@@ -667,7 +758,18 @@
     bindSlider(s, wrap.querySelector("input"), wrap.querySelector("output"));
     $(s.box || "sliders").appendChild(wrap);
   });
+  function syncModeUi(){
+    document.querySelectorAll("#modeSeg button").forEach(b => b.setAttribute("aria-checked", b.dataset.m === $("mode").value ? "true" : "false"));
+  }
+  $("modeSeg").addEventListener("click", e=>{
+    const b = e.target.closest("button[data-m]");
+    if(!b) return;
+    $("mode").value = b.dataset.m;
+    $("mode").dispatchEvent(new Event("change"));
+  });
+  $("mode").addEventListener("change", syncModeUi);
   $("mode").value = S.mode;
+  syncModeUi();
   $("swap").checked = !!S.swap;
   $("loop").value = S.loop;
   $("mode").addEventListener("change", ()=>{ S.mode = $("mode").value; sizeCanvases(); save(); });
@@ -682,7 +784,7 @@
     const keepLoop = S.loop, keepIdx = S.gifIdx;
     S = Object.assign({}, DEF, {loop: keepLoop, gifIdx: keepIdx, bEngine: S.bEngine, bAuto: S.bAuto});
     SLIDERS.forEach(s => syncSliders(s.k));
-    $("mode").value = S.mode; $("swap").checked = S.swap;
+    $("mode").value = S.mode; syncModeUi(); $("swap").checked = S.swap;
     syncGifUi(); scheduleGif();
     sizeCanvases(); save();
   }
@@ -932,7 +1034,7 @@
       if(cur >= 0 && queue[cur]) msg(`Tocando ${cur+1}/${queue.length}: ${queue[cur].name} (${el.videoWidth}×${el.videoHeight})`, "ok");
     });
     el.addEventListener("loadeddata", ()=>{ if(el === v) needDraw = true; });
-    el.addEventListener("seeked", ()=>{ if(el === v) needDraw = true; });
+    el.addEventListener("seeked", ()=>{ if(el === v){ needDraw = true; syncMedia(); } });
     el.addEventListener("error", ()=>{ if(hasSrc(el)) onVideoError(el); });
     el.addEventListener("play", ()=>{ if(el === v) updatePlayUi(); });
     el.addEventListener("pause", ()=>{ if(el === v) updatePlayUi(); });
@@ -1060,6 +1162,7 @@
     $("now").textContent = (cur >= 0 && queue[cur])
       ? `${cur + 1}/${queue.length} · ${queue[cur].name}`
       : (queue.length ? `${queue.length} na fila · toque em Play` : "Nenhum vídeo na fila");
+    syncMedia();
   }
 
   /* ---------- Reprodução ---------- */
@@ -1090,6 +1193,7 @@
     $("play").setAttribute("aria-label", v.paused ? "Reproduzir" : "Pausar");
     document.querySelectorAll(".hud .pp").forEach(b => b.innerHTML = icon);
     $("queue").classList.toggle("playing", !v.paused);
+    syncMedia();
   }
   function updateTime(){
     const d = v.duration, c = v.currentTime;
@@ -1099,6 +1203,43 @@
     const pct = (isFinite(d) && d > 0) ? c/d*100 : 0;
     document.querySelectorAll(".hud .bar i").forEach(i => i.style.width = pct + "%");
   }
+
+  /* ---------- Botões do fone, notificação e tela de bloqueio ---------- */
+  let lastKey = "", lastKeyT = 0;
+  function mediaKey(a, pos){
+    const now = Date.now();
+    if(a === lastKey && now - lastKeyT < 400) return;   // web e nativo podem avisar o mesmo botão
+    lastKey = a; lastKeyT = now;
+    if(a === "play"){ if(hasSrc(v)) v.play().catch(()=>{}); else if(queue.length) goTo(cur >= 0 ? cur : 0); }
+    else if(a === "pause") v.pause();
+    else if(a === "toggle") togglePlay();
+    else if(a === "next") nextItem();
+    else if(a === "previous") prevItem();
+    else if(a === "forward") v.currentTime = Math.min(v.duration || 1e9, v.currentTime + 10);
+    else if(a === "rewind") v.currentTime = Math.max(0, v.currentTime - 10);
+    else if(a === "seek" && isFinite(pos)) v.currentTime = Math.max(0, pos / 1000);
+    if(stage.classList.contains("vr")) showHud();
+  }
+  function syncMedia(){
+    const title = (cur >= 0 && queue[cur]) ? queue[cur].name : "VR Duas Telas";
+    try {
+      if("mediaSession" in navigator){
+        navigator.mediaSession.playbackState = hasSrc(v) ? (v.paused ? "paused" : "playing") : "none";
+        if(window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({title, artist:"VR Duas Telas"});
+      }
+    } catch(e){}
+    try {
+      if(MB) MB.setMediaState({playing: !v.paused, title, position: (v.currentTime || 0) * 1000, duration: isFinite(v.duration) ? v.duration * 1000 : 0}).catch(()=>{});
+    } catch(e){}
+  }
+  try {
+    if("mediaSession" in navigator){
+      const h = (n, f) => { try { navigator.mediaSession.setActionHandler(n, f); } catch(e){} };
+      h("play", ()=> mediaKey("play")); h("pause", ()=> mediaKey("pause")); h("stop", ()=> mediaKey("pause"));
+      h("nexttrack", ()=> mediaKey("next")); h("previoustrack", ()=> mediaKey("previous"));
+      h("seekforward", ()=> mediaKey("forward")); h("seekbackward", ()=> mediaKey("rewind"));
+    }
+  } catch(e){}
 
   $("play").addEventListener("click", togglePlay);
   $("prev").addEventListener("click", prevItem);
@@ -1545,19 +1686,22 @@
     const h = document.createElement("div");
     h.className = "hud";
     h.innerHTML = '<div class="bar"><i></i></div><div class="btns">' +
-      '<button type="button" data-act="prev" aria-label="Anterior">' + IC.prev + '</button>' +
-      '<button type="button" data-act="back">−10</button>' +
+      '<button type="button" data-act="prev" aria-label="Vídeo anterior">' + IC.prev + '</button>' +
+      '<button type="button" data-act="back" aria-label="Voltar 10 segundos">' + IC.back10 + '</button>' +
       '<button type="button" data-act="play" class="pp" aria-label="Play ou pausa">' + IC.play + '</button>' +
-      '<button type="button" data-act="fwd">+10</button>' +
-      '<button type="button" data-act="next" aria-label="Próximo">' + IC.next + '</button>' +
-      '<button type="button" data-act="gif">GIF</button>' +
-      '<button type="button" data-act="set">Ajustes</button>' +
-      '<button type="button" data-act="exit">Sair</button></div>';
+      '<button type="button" data-act="fwd" aria-label="Avançar 10 segundos">' + IC.fwd10 + '</button>' +
+      '<button type="button" data-act="next" aria-label="Próximo vídeo">' + IC.next + '</button>' +
+      '<button type="button" data-act="set" class="gear" aria-label="Configurações">' + IC.gear + '</button></div>';
     p.appendChild(h);
 
     const panel = document.createElement("div");
     panel.className = "vrset";
-    panel.innerHTML = '<div class="vh"><b>Ajustes</b><button type="button" data-act="reset">Restaurar</button></div>';
+    panel.innerHTML = '<div class="vh"><b>Configurações</b><div class="vh-r">' +
+      '<button type="button" data-act="reset">Restaurar</button>' +
+      '<button type="button" class="xbtn" data-act="set" aria-label="Fechar">' + IC.x + '</button></div></div>' +
+      '<div class="vr-acts">' +
+      '<button type="button" data-act="gif">GIF</button>' +
+      '<button type="button" data-act="exit" class="danger">Sair do VR</button></div>';
     SLIDERS.forEach(s=>{
       const r = document.createElement("div");
       r.className = "vr-row";
@@ -1607,24 +1751,41 @@
 
   /* ---------- Modo VR ---------- */
   let wake = null;
+  // O gesto/botão "voltar" do Android desfaz uma entrada do histórico. Ao entrar no VR criamos
+  // uma entrada, então voltar sai do modo VR em vez de fechar o app.
+  let vrPushed = false, ignorePop = 0;
   async function enterVR(){
+    if(!vrPushed){ try { history.pushState({vr:1}, ""); vrPushed = true; } catch(e){} }
     stage.classList.add("vr");
     document.body.classList.add("lock");
+    // No app Android a rotação é pedida ao sistema pelo plugin nativo;
+    // no navegador comum usa a API da web (precisa de tela cheia)
+    if(MB){ try { await MB.setOrientation({mode:"landscape"}); } catch(e){} }
     try { await stage.requestFullscreen({navigationUI:"hide"}); } catch(e){}
     try { await screen.orientation.lock("landscape"); } catch(e){}
     try { wake = await navigator.wakeLock.request("screen"); } catch(e){}
     layout();
     showHud();
   }
-  function exitVR(){
+  function exitVR(fromPop){
+    if(vrPushed && fromPop !== true){
+      vrPushed = false; ignorePop++;
+      try { history.back(); } catch(e){ ignorePop--; }
+    }
     hideHud();
     stage.classList.remove("vr");
     document.body.classList.remove("lock");
     if(document.fullscreenElement){ try { document.exitFullscreen(); } catch(e){} }
     try { screen.orientation.unlock(); } catch(e){}
+    if(MB){ MB.setOrientation({mode:"auto"}).catch(()=>{}); }
     if(wake){ try { wake.release(); } catch(e){} wake = null; }
     layout();
   }
+  window.addEventListener("popstate", ()=>{
+    if(ignorePop > 0){ ignorePop--; return; }
+    vrPushed = false;
+    if(stage.classList.contains("vr")) exitVR(true);
+  });
   document.addEventListener("fullscreenchange", ()=>{
     if(!document.fullscreenElement && stage.classList.contains("vr")) exitVR();
     else layout();
@@ -1653,8 +1814,8 @@
   /* ---------- Navegador interno (só no app Android) ---------- */
   const cap = window.Capacitor;
   const MB = (cap && cap.isNativePlatform && cap.isNativePlatform() && cap.Plugins) ? cap.Plugins.MediaBrowser : null;
-  const ENGINES = {ddg:"https://duckduckgo.com/?q=", google:"https://www.google.com/search?q=", bing:"https://www.bing.com/search?q="};
-  const HOME = "https://duckduckgo.com/";
+  const SEARCH = "https://www.google.com/search?q=";
+  const HOME = "https://www.google.com/";
   let bOpen = false, bStarted = false, bKey = "";
   let found = [];                    // vídeos achados na página atual
   const autoDone = new Set();        // páginas que já tocaram sozinhas
@@ -1665,7 +1826,7 @@
     if(!q) return "";
     if(/^https?:\/\//i.test(q)) return q;
     if(!/\s/.test(q) && /^[\w-]+(\.[\w-]+)+(:\d+)?([\/?#].*)?$/.test(q)) return "https://" + q;
-    return (ENGINES[S.bEngine] || ENGINES.ddg) + encodeURIComponent(q);
+    return SEARCH + encodeURIComponent(q);
   }
   function bBounds(){
     const r = $("bView").getBoundingClientRect();
@@ -1679,7 +1840,6 @@
     bOpen = true;
     $("browser").hidden = false;
     document.body.classList.add("lock");
-    $("bEngine").value = S.bEngine;
     $("bAuto").checked = !!S.bAuto;
     $("bNoApp").hidden = !!MB;
     if(!MB){
@@ -1713,6 +1873,37 @@
     if(MB) MB.hide().catch(()=>{});
   }
 
+  /* ---------- Barra de endereço estilo Chrome ---------- */
+  let bCur = "", bLoading = false;
+  function showUrl(u){
+    try { const x = new URL(u); if(x.hostname) return x.hostname.replace(/^www\./, ""); } catch(e){}
+    return u || "";
+  }
+  function setLock(u){
+    const bad = /^http:/i.test(u || "");
+    $("bLock").classList.toggle("bad", bad);
+    $("bLockOk").toggleAttribute("hidden", bad);
+    $("bLockBad").toggleAttribute("hidden", !bad);
+  }
+  function setProgress(v){
+    v = Math.max(0, Math.min(100, v | 0));
+    bLoading = v > 0 && v < 100;
+    const bar = $("bProg").firstElementChild;
+    bar.style.opacity = "1";
+    bar.style.width = v + "%";
+    if(v >= 100) setTimeout(()=>{ bar.style.opacity = "0"; bar.style.width = "0"; }, 250);
+    $("bIcReload").toggleAttribute("hidden", bLoading);
+    $("bIcStop").toggleAttribute("hidden", !bLoading);
+    $("bReload").setAttribute("aria-label", bLoading ? "Parar" : "Recarregar");
+  }
+  function toggleMenu(show){
+    const on = show === undefined ? $("bMenu").hidden : show;
+    if(on){ $("bHist").hidden = true; $("bHistBtn").setAttribute("aria-expanded", "false"); $("bFound").hidden = true; }
+    $("bMenu").hidden = !on;
+    $("bMenuBtn").setAttribute("aria-expanded", on ? "true" : "false");
+    if(!on) renderFound();
+  }
+
   function goBrowser(){
     if(!MB){ bmsg("Navegador interno indisponível: " + (($("bNoApp").hidden) ? "" : "veja o aviso acima.")); return; }
     const u = toUrl($("bUrl").value);
@@ -1725,20 +1916,33 @@
   function renderFound(){
     const box = $("bFound"), ul = $("bfList");
     ul.innerHTML = "";
-    box.hidden = found.length === 0;
+    box.hidden = found.length === 0 || !$("bHist").hidden || !$("bMenu").hidden;
     $("bfCount").textContent = found.length ? "(" + found.length + ")" : "";
     found.forEach((f, i)=>{
       const li = document.createElement("li");
       li.dataset.i = i;
       li.innerHTML = '<div><div class="lname"></div><div class="lsub"></div></div>' +
         '<div class="bf-a"><button type="button" class="btn small solid" data-f="play">Reproduzir em VR</button>' +
-        '<button type="button" class="btn small" data-f="add">Adicionar à fila</button></div>';
+        '<button type="button" class="btn small" data-f="add">Adicionar à fila</button>' +
+        (f.kind === "Vídeo" ? '<button type="button" class="btn small" data-f="dl">Baixar</button>' : '') + '</div>';
       li.querySelector(".lname").textContent = f.name;
       let host = "";
       try { host = new URL(f.url).hostname; } catch(e){}
       li.querySelector(".lsub").textContent = f.kind + (host ? " · " + host : "") + (/^http:/i.test(f.url) ? " · sem https" : "");
       ul.appendChild(li);
     });
+  }
+
+  function downloadFound(f){
+    if(!MB){ bmsg("O download só funciona no app Android."); return; }
+    const m = f.url.split("?")[0].match(/\.(mp4|m4v|webm|mov)$/i);
+    const ext = m ? m[1].toLowerCase() : "mp4";
+    let name = (f.name || "video").replace(/\.(mp4|m4v|webm|mov|m3u8)$/i, "").replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 80) || "video";
+    name += "." + ext;
+    bmsg("Iniciando download…");
+    MB.download({url:f.url, name})
+      .then(()=> bmsg("Baixando " + name + ". Veja o progresso na notificação; o arquivo vai para Download/VR Duas Telas."))
+      .catch(e => bmsg("Não consegui baixar" + (e && e.message ? ": " + e.message : ".")));
   }
 
   function foundToQueue(f){
@@ -1765,21 +1969,95 @@
       playFound(f);
     }
   }
+  /* ---------- Histórico do navegador ---------- */
+  const HIST_MAX = 100;
+  let hist = [];
+  try { const a = JSON.parse(localStorage.getItem("vr2telas_hist") || "[]"); if(Array.isArray(a)) hist = a.filter(h => h && typeof h.url === "string"); } catch(e){}
+  const saveHist = () => { try { localStorage.setItem("vr2telas_hist", JSON.stringify(hist)); } catch(e){} };
+  function addHist(url, title){
+    if(!/^https?:\/\//i.test(url || "")) return;
+    const key = url.split("#")[0];
+    hist = hist.filter(h => h.url.split("#")[0] !== key);
+    hist.unshift({url, title: (title || "").trim(), t: Date.now()});
+    if(hist.length > HIST_MAX) hist.length = HIST_MAX;
+    saveHist();
+    if(!$("bHist").hidden) renderHist();
+  }
+  function whenText(t){
+    const d = new Date(t), now = new Date();
+    const hm = d.toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"});
+    if(d.toDateString() === now.toDateString()) return "hoje " + hm;
+    const y = new Date(now); y.setDate(now.getDate() - 1);
+    if(d.toDateString() === y.toDateString()) return "ontem " + hm;
+    return d.toLocaleDateString("pt-BR", {day:"2-digit", month:"2-digit"}) + " " + hm;
+  }
+  function renderHist(){
+    const ul = $("bhList");
+    ul.innerHTML = "";
+    if(!hist.length){
+      const p = document.createElement("li");
+      p.className = "bh-empty";
+      p.textContent = "Nenhuma página visitada ainda.";
+      ul.appendChild(p);
+      return;
+    }
+    hist.forEach((h, i)=>{
+      const li = document.createElement("li");
+      li.dataset.i = i;
+      li.innerHTML = '<div class="lname"></div><div class="lsub"></div>';
+      let host = h.url;
+      try { const u = new URL(h.url); host = u.hostname + (u.pathname !== "/" ? u.pathname : ""); } catch(e){}
+      li.querySelector(".lname").textContent = h.title || host;
+      li.querySelector(".lsub").textContent = host + " · " + whenText(h.t);
+      ul.appendChild(li);
+    });
+  }
+  function toggleHist(show){
+    const on = show === undefined ? $("bHist").hidden : show;
+    if(on){ $("bFound").hidden = true; $("bMenu").hidden = true; $("bMenuBtn").setAttribute("aria-expanded", "false"); renderHist(); }
+    else renderFound();
+    $("bHist").hidden = !on;
+    $("bHistBtn").setAttribute("aria-expanded", on ? "true" : "false");
+  }
+
   function onNav(ev){
     if(!ev) return;
+    if(ev.done) addHist(ev.url, ev.title);
     const key = (ev.url || "").split("#")[0];
-    if($("bUrl") !== document.activeElement) $("bUrl").value = ev.url || "";
+    bCur = ev.url || "";
+    setLock(bCur);
+    if($("bUrl") !== document.activeElement) $("bUrl").value = showUrl(bCur);
     $("bBack").disabled = !ev.canBack;
+    $("bFwd").disabled = !ev.canForward;
     if(key && key !== bKey){ bKey = key; found = []; renderFound(); }
   }
 
+  function setFoundMin(min){
+    $("bFound").classList.toggle("min", min);
+    $("bfToggle").setAttribute("aria-expanded", min ? "false" : "true");
+    try { localStorage.setItem("vr2telas_foundmin", min ? "1" : "0"); } catch(e){}
+  }
+  try { if(localStorage.getItem("vr2telas_foundmin") === "1") setFoundMin(true); } catch(e){}
+  $("bfToggle").addEventListener("click", ()=> setFoundMin(!$("bFound").classList.contains("min")));
+  $("bHistBtn").addEventListener("click", ()=> toggleHist());
+  $("bHistClear").addEventListener("click", ()=>{ hist = []; saveHist(); renderHist(); });
+  $("bhList").addEventListener("click", e=>{
+    const li = e.target.closest("li[data-i]");
+    const h = li && hist[parseInt(li.dataset.i, 10)];
+    if(!h) return;
+    toggleHist(false);
+    if(MB){ bmsg("Carregando…"); MB.load({url:h.url}).then(()=> bmsg("")).catch(()=> bmsg("Não consegui carregar a página.")); }
+  });
   $("bOpen").addEventListener("click", openBrowser);
   $("bClose").addEventListener("click", closeBrowser);
   $("bBack").addEventListener("click", ()=>{ if(MB) MB.back().catch(()=>{}); });
-  $("bGo").addEventListener("click", goBrowser);
-  $("bUrl").addEventListener("keydown", e => { if(e.key === "Enter") goBrowser(); });
-  $("bUrl").addEventListener("focus", e => e.target.select());
-  $("bEngine").addEventListener("change", ()=>{ S.bEngine = $("bEngine").value; save(); });
+  $("bForm").addEventListener("submit", e => { e.preventDefault(); goBrowser(); });
+  $("bUrl").addEventListener("focus", e => { e.target.value = bCur; setTimeout(()=> e.target.select(), 0); });
+  $("bUrl").addEventListener("blur", e => { e.target.value = showUrl(bCur); });
+  $("bFwd").addEventListener("click", ()=>{ if(MB) MB.forward().catch(()=>{}); });
+  $("bHome").addEventListener("click", ()=>{ if(MB){ toggleHist(false); toggleMenu(false); MB.load({url:HOME}).catch(()=>{}); } });
+  $("bReload").addEventListener("click", ()=>{ if(!MB) return; (bLoading ? MB.stop() : MB.reload()).catch(()=>{}); });
+  $("bMenuBtn").addEventListener("click", ()=> toggleMenu());
   $("bAuto").addEventListener("change", ()=>{ S.bAuto = $("bAuto").checked; save(); });
   $("bfList").addEventListener("click", e=>{
     const b = e.target.closest("button[data-f]");
@@ -1788,6 +2066,7 @@
     const f = found[parseInt(li.dataset.i, 10)];
     if(!f) return;
     if(b.dataset.f === "play") playFound(f);
+    else if(b.dataset.f === "dl") downloadFound(f);
     else {
       const first = foundToQueue(f);
       saveQueue(); invalidateSpare(); applyLoop(); renderQueue(); updateNow();
@@ -1800,6 +2079,8 @@
   if(MB){
     MB.addListener("media", onMedia);
     MB.addListener("nav", onNav);
+    MB.addListener("mediaKey", ev => { if(ev) mediaKey(ev.action, ev.position); });
+    MB.addListener("progress", ev => { if(ev) setProgress(ev.value); });
   }
 
   /* ---------- Início ---------- */
