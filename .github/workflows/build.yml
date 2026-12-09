@@ -34,13 +34,67 @@ jobs:
           EOF
           npx cap add android
 
-      - name: Gerar ícones do app
-        continue-on-error: true
+      - name: Aplicar ícone do app
         run: |
-          mkdir -p assets
-          cp icon-only.png icon-foreground.png icon-background.png assets/
-          npm install --save-dev @capacitor/assets
-          npx capacitor-assets generate --android
+          python3 -m venv /tmp/venv
+          /tmp/venv/bin/pip install pillow numpy
+          cat > /tmp/icon.py <<'EOF'
+          import glob, os
+          import numpy as np
+          from PIL import Image, ImageDraw
+
+          L = Image.LANCZOS
+          src = Image.open("icon-only.png").convert("RGB").resize((1024, 1024), L)
+          a = np.asarray(src).astype(float)
+          n = 1024
+          # fundo: degradê diagonal estimado a partir de dois cantos da própria imagem
+          c0, c1 = a[5, 5], a[n - 6, n - 6]
+          yy, xx = np.mgrid[0:n, 0:n]
+          t = np.clip(((xx + yy) - 10) / (2 * n - 12 - 10), 0, 1)[..., None]
+          bg = c0 + (c1 - c0) * t
+          # primeiro plano: o que difere do degradê (a pílula com os botões)
+          d = np.abs(a - bg).max(axis=2)
+          alpha = np.clip((d - 3) / 12, 0, 1)
+          al = alpha[..., None]
+          fg = np.where(al > 0, (a - bg * (1 - al)) / np.maximum(al, 1e-3), 0).clip(0, 255)
+          fg_img = Image.fromarray(np.dstack([fg, alpha * 255]).round().astype("uint8"), "RGBA")
+          box = fg_img.getchannel("A").point(lambda v: 255 if v > 20 else 0).getbbox()
+          crop = fg_img.crop(box)
+          w = int(n * 0.58)
+          crop = crop.resize((w, int(crop.height * w / crop.width)), L)
+          fg_full = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+          fg_full.paste(crop, ((n - crop.width) // 2, (n - crop.height) // 2), crop)
+          bg_img = Image.fromarray(bg.round().astype("uint8"), "RGB")
+
+          res = "android/app/src/main/res"
+          for f in glob.glob(res + "/mipmap-*/ic_launcher*"):
+              os.remove(f)
+          for dens, (leg, ad) in {"mdpi": (48, 108), "hdpi": (72, 162), "xhdpi": (96, 216),
+                                  "xxhdpi": (144, 324), "xxxhdpi": (192, 432)}.items():
+              dr = f"{res}/mipmap-{dens}"
+              os.makedirs(dr, exist_ok=True)
+              sq = src.resize((leg, leg), L)
+              sq.save(f"{dr}/ic_launcher.png")
+              m = Image.new("L", (leg * 4, leg * 4), 0)
+              ImageDraw.Draw(m).ellipse((0, 0, leg * 4 - 1, leg * 4 - 1), fill=255)
+              m = m.resize((leg, leg), L)
+              rd = Image.new("RGBA", (leg, leg), (0, 0, 0, 0))
+              rd.paste(sq.convert("RGBA"), (0, 0), m)
+              rd.save(f"{dr}/ic_launcher_round.png")
+              bg_img.resize((ad, ad), L).save(f"{dr}/ic_launcher_bg.png")
+              fg_full.resize((ad, ad), L).save(f"{dr}/ic_launcher_foreground.png")
+
+          xml = ('<?xml version="1.0" encoding="utf-8"?>\n'
+                 '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
+                 '    <background android:drawable="@mipmap/ic_launcher_bg"/>\n'
+                 '    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n'
+                 '</adaptive-icon>\n')
+          os.makedirs(res + "/mipmap-anydpi-v26", exist_ok=True)
+          for name in ("ic_launcher.xml", "ic_launcher_round.xml"):
+              open(f"{res}/mipmap-anydpi-v26/{name}", "w").write(xml)
+          print("ICONE OK")
+          EOF
+          /tmp/venv/bin/python /tmp/icon.py
 
       - name: Instalar o plugin MediaBrowser
         run: |
